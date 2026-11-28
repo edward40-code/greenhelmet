@@ -1,7 +1,7 @@
 {
-  "updated": "2026-11-28T11:58:56.917Z",
+  "updated": "2026-11-28T17:41:15.986Z",
   "pages": {
-    "/": 44,
+    "/": 45,
     "/library/": 11,
     "/tools/risk/": 10,
     "/library/edu-sapa/": 6,
@@ -33,6 +33,8 @@
     "/library/kosha-portal/": 1,
     "/library/ppe-ledger/": 1,
     "/library/risk-assessment-set/": 1,
+    "/library/work-plan-all/": 1,
+    "/library/work-plan-forklift/": 1,
     "/reports/2026-11-22-fall-protection/": 1,
     "/reports/2026-11-25-risk-assessment-fine-2027/": 1,
     "/tools/tbm/": 1
