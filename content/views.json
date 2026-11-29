@@ -1,7 +1,7 @@
 {
-  "updated": "2026-11-29T01:47:56.238Z",
+  "updated": "2026-11-29T10:32:14.615Z",
   "pages": {
-    "/": 45,
+    "/": 46,
     "/library/": 11,
     "/tools/risk/": 10,
     "/library/edu-sapa/": 6,
@@ -20,6 +20,7 @@
     "/about/": 1,
     "/accidents/": 1,
     "/accidents/week/": 1,
+    "/library/accident-report-set/": 1,
     "/library/checklist-loto/": 1,
     "/library/checklist-thaw/": 1,
     "/library/chem-release-survey/": 1,
