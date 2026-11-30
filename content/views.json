@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30T10:07:28.153Z",
+  "updated": "2026-11-30T14:00:13.991Z",
   "pages": {
     "/": 51,
     "/library/": 12,
@@ -48,6 +48,7 @@
     "/library/risk-assessment-set/": 1,
     "/library/sapa-half-year-set/": 1,
     "/library/supervisor-log/": 1,
+    "/library/tbm-log/": 1,
     "/news/": 1,
     "/reports/2026-11-25-risk-assessment-fine-2027/": 1,
     "/tools/sapa/": 1,
@@ -61,6 +62,7 @@
     "edu-waste-handling": 1,
     "edu-winter": 1,
     "safety-manager-log": 1,
-    "supervisor-log": 1
+    "supervisor-log": 1,
+    "tbm-log": 1
   }
 }
