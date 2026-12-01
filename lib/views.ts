@@ -9,5 +9,8 @@ const fmt = (n: number) => n.toLocaleString("ko-KR");
 /** 페이지 조회수 문구. path는 "/library/x/" 꼴 */
 export const viewsText = (path: string) => (v.updated ? `조회 ${fmt(v.pages[path] ?? 0)}` : null);
 
+/** 페이지 조회수 숫자. 수집 전이면 null */
+export const viewCount = (path: string) => (v.updated ? v.pages[path] ?? 0 : null);
+
 /** 자료 파일 내려받기 문구 */
 export const downloadsText = (id: string) => (v.updated ? `내려받기 ${fmt(v.downloads[id] ?? 0)}` : null);

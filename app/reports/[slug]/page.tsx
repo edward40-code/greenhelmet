@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import { OG_IMAGES, SITE, SITE_URL } from "@/lib/site";
 import { AUTHOR } from "@/lib/author";
 import AuthorBox from "@/components/AuthorBox";
+import BoardList from "@/components/BoardList";
 import AlertBox from "@/components/AlertBox";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { AdSlot, Notice } from "@/components/ui";
-import { allReports, getReport } from "@/lib/reports";
+import { allReports, getReport, reportRows } from "@/lib/reports";
 import { fieldName, fmtDate, readMinutes } from "@/lib/fields";
 import { viewsText } from "@/lib/views";
 import { allLibrary } from "@/lib/library";
@@ -37,7 +38,12 @@ export default async function Page({ params }: P) {
   if (!r) notFound();
   const all = allReports();
   const idx = all.findIndex((x) => x.slug === r.slug);
-  const others = all.filter((x) => x.slug !== r.slug).sort((a, b) => Number(b.field === r.field) - Number(a.field === r.field)).slice(0, 3);
+  // 글 아래 목록: 추천글 + 지금 글 앞뒤로 10개
+  const rows = reportRows();
+  const rest = rows.filter((x) => x.pin === 0 || x.slug === r.slug);
+  const at = rest.findIndex((x) => x.slug === r.slug);
+  const start = Math.max(0, Math.min(at - 4, rest.length - 10));
+  const near = rest.slice(start, start + 10);
   const files = allLibrary().filter((x) => x.type === "file");
   // 글이 고른 자료(머리말 related 또는 본문 속 자료실 링크)가 있으면 그것만, 없으면 같은 분야 자료
   const picked = r.related.map((id) => files.find((x) => x.id === id)).filter((x) => x !== undefined);
@@ -136,21 +142,13 @@ export default async function Page({ params }: P) {
           </nav>
         )}
 
-        {others.length > 0 && (
-          <section className="flex flex-col gap-3">
-            <h2 className="m-0 text-[19px] font-extrabold">다른 리포트</h2>
-            <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(230px, 100%), 1fr))" }}>
-              {others.map((o) => (
-                <Link key={o.slug} href={`/reports/${o.slug}/`} className="card lift flex flex-col overflow-hidden text-ink hover:text-ink hover:no-underline">
-                  <span className="flex flex-col gap-1.5 p-3.5">
-                    <span className="text-[12px] font-bold text-muted">{o.series ?? fieldName(o.field)}</span>
-                    <span className="text-[15px] leading-snug font-bold">{o.title}</span>
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
+        <section className="flex flex-col gap-3">
+          <div className="flex items-end justify-between gap-3">
+            <h2 className="m-0 text-[19px] font-extrabold">이슈리포트</h2>
+            <Link href="/reports/" className="rounded border border-ink bg-white px-4 py-1.5 text-[14px] font-bold text-ink hover:text-ink">목록</Link>
+          </div>
+          <BoardList pinned={rows.filter((x) => x.pin > 0 && x.slug !== r.slug).sort((x, y) => x.pin - y.pin)} rows={near} current={r.slug} />
+        </section>
       </div>
       <Footer />
     </>

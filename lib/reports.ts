@@ -2,6 +2,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { marked } from "marked";
 import { BASE_PATH } from "./site";
+import { viewCount } from "./views";
+import type { ReportRow } from "@/components/BoardList";
 
 export type Report = {
   slug: string;
@@ -12,6 +14,7 @@ export type Report = {
   summary: string;
   sources: string[];
   reviewed: boolean;
+  pin: number; // 추천글 순서. 1부터, 0이면 추천글 아님
   related: string[]; // 함께 받을 자료 id: 머리말 related(" | "로 나눔, "없음"이면 안 보임), 없으면 본문에 건 /library/{id}/ 링크 순서대로
   html: string;
 };
@@ -37,6 +40,7 @@ function parse(file: string): Report {
     summary: meta.summary ?? "",
     sources: meta.sources ? meta.sources.split(" | ") : [],
     reviewed: meta.reviewed === "true",
+    pin: Number(meta.pin) || 0,
     related: meta.related
       ? meta.related === "없음" ? ["-"] : meta.related.split(" | ").map((s) => s.trim()).filter(Boolean)
       : [...new Set([...m[2].matchAll(/\]\(\/library\/([a-z0-9-]+)\/?\)/g)].map((x) => x[1]))],
@@ -52,7 +56,23 @@ export function allReports(): Report[] {
   try {
     files = readdirSync(DIR).filter((f) => f.endsWith(".md") && !f.startsWith("_"));
   } catch {}
-  return files.map(parse).sort((a, b) => b.date.localeCompare(a.date));
+  return files.map(parse).sort((a, b) => b.date.localeCompare(a.date) || b.slug.localeCompare(a.slug));
+}
+
+/** 게시판 목록에 쓰는 줄. 번호는 오래된 글이 1번 */
+export function reportRows(): ReportRow[] {
+  const all = allReports();
+  return all.map((r, i) => ({
+    slug: r.slug,
+    no: all.length - i,
+    title: r.title,
+    series: r.series,
+    field: r.field,
+    date: r.date,
+    views: viewCount(`/reports/${r.slug}/`),
+    pin: r.pin,
+    reviewed: r.reviewed,
+  }));
 }
 
 export const getReport = (slug: string) => allReports().find((r) => r.slug === slug);
