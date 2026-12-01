@@ -800,6 +800,7 @@
   {
     "id": "checklist-thaw",
     "title": "해빙기 안전점검표 3종",
+    "seoTitle": "해빙기 안전점검표 양식 (엑셀) 3종 무료 다운로드",
     "category": "서식·양식",
     "field": "const",
     "format": "XLSX",
@@ -966,6 +967,7 @@
   {
     "id": "checklist-stop-work",
     "title": "작업중지 기록부 3종",
+    "seoTitle": "작업중지 기록부 양식 (엑셀) 3종 무료 다운로드",
     "category": "법정 점검표",
     "field": "safety",
     "format": "XLSX",
@@ -1024,6 +1026,7 @@
   {
     "id": "checklist-machine-guarding",
     "title": "기계 방호장치 점검표 3종",
+    "seoTitle": "기계 방호장치 점검표 양식 (엑셀) 3종 무료 다운로드",
     "category": "법정 점검표",
     "field": "safety",
     "format": "XLSX",
@@ -1048,6 +1051,7 @@
   {
     "id": "checklist-fall-protection",
     "title": "추락·낙하 방호시설 점검표 3종",
+    "seoTitle": "추락·낙하 방호시설 점검표 양식 (엑셀) 3종 무료 다운로드",
     "category": "법정 점검표",
     "field": "const",
     "format": "XLSX",
@@ -1072,6 +1076,7 @@
   {
     "id": "checklist-loto",
     "title": "LOTO(잠금·표지) 점검표 5종",
+    "seoTitle": "LOTO(잠금·표지) 점검표 양식 (엑셀) 5종 무료 다운로드",
     "category": "법정 점검표",
     "field": "safety",
     "format": "XLSX",
@@ -1462,6 +1467,7 @@
   {
     "id": "checklist-confined-space",
     "title": "밀폐공간 작업 점검표 6종",
+    "seoTitle": "밀폐공간 작업 점검표 양식 (엑셀) 6종 무료 다운로드",
     "category": "법정 점검표",
     "field": "health",
     "format": "XLSX",
@@ -1522,6 +1528,7 @@
   {
     "id": "checklist-forklift",
     "title": "지게차 작업시작 전 점검표",
+    "seoTitle": "지게차 작업시작 전 점검표 양식 (엑셀) 무료 다운로드",
     "category": "법정 점검표",
     "field": "safety",
     "format": "XLSX",
@@ -1545,6 +1552,7 @@
   {
     "id": "checklist-aerial-work-platform",
     "title": "고소작업대 작업시작 전 점검표",
+    "seoTitle": "고소작업대 작업시작 전 점검표 양식 (엑셀) 무료 다운로드",
     "category": "법정 점검표",
     "field": "safety",
     "format": "XLSX",
@@ -1569,6 +1577,7 @@
   {
     "id": "checklist-crane",
     "title": "크레인 작업시작 전 점검표",
+    "seoTitle": "크레인 작업시작 전 점검표 양식 (엑셀) 무료 다운로드",
     "category": "법정 점검표",
     "field": "safety",
     "format": "XLSX",
@@ -1591,6 +1600,7 @@
   {
     "id": "checklist-mobile-crane",
     "title": "이동식 크레인 작업시작 전 점검표",
+    "seoTitle": "이동식 크레인 작업시작 전 점검표 양식 (엑셀) 무료 다운로드",
     "category": "법정 점검표",
     "field": "const",
     "format": "XLSX",
@@ -1613,6 +1623,7 @@
   {
     "id": "checklist-conveyor",
     "title": "컨베이어 작업시작 전 점검표",
+    "seoTitle": "컨베이어 작업시작 전 점검표 양식 (엑셀) 무료 다운로드",
     "category": "법정 점검표",
     "field": "safety",
     "format": "XLSX",
@@ -1636,6 +1647,7 @@
   {
     "id": "checklist-press",
     "title": "프레스와 전단기 작업시작 전 점검표",
+    "seoTitle": "프레스와 전단기 작업시작 전 점검표 양식 (엑셀) 무료 다운로드",
     "category": "법정 점검표",
     "field": "safety",
     "format": "XLSX",
@@ -1662,6 +1674,7 @@
   {
     "id": "checklist-hot-work",
     "title": "용접 등 화재위험작업 작업시작 전 점검표",
+    "seoTitle": "용접 등 화재위험작업 작업시작 전 점검표 양식 (엑셀) 무료 다운로드",
     "category": "법정 점검표",
     "field": "fire",
     "format": "XLSX",
@@ -1686,6 +1699,7 @@
   {
     "id": "checklist-truck",
     "title": "화물자동차 작업시작 전 점검표",
+    "seoTitle": "화물자동차 작업시작 전 점검표 양식 (엑셀) 무료 다운로드",
     "category": "법정 점검표",
     "field": "safety",
     "format": "XLSX",
@@ -1708,6 +1722,7 @@
   {
     "id": "checklist-work-start-all",
     "title": "작업시작 전 점검표 모음 19종",
+    "seoTitle": "작업시작 전 점검표 양식 (엑셀) 모음 19종 무료 다운로드",
     "category": "법정 점검표",
     "field": "safety",
     "format": "XLSX",
@@ -1834,6 +1849,7 @@
   {
     "id": "checklist-fire-monthly",
     "title": "소방시설 외관점검표 14종",
+    "seoTitle": "소방시설 외관점검표 양식 (엑셀) 14종 무료 다운로드",
     "category": "법정 점검표",
     "field": "fire",
     "format": "XLSX",
@@ -1878,6 +1894,7 @@
   {
     "id": "daily-safety-checklist",
     "title": "일일 안전점검표",
+    "seoTitle": "일일 안전점검표 양식 (엑셀) 무료 다운로드",
     "category": "서식·양식",
     "field": "safety",
     "format": "XLSX",
