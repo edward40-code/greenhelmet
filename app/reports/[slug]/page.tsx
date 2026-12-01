@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { OG_IMAGES, SITE, SITE_URL } from "@/lib/site";
 import { AUTHOR } from "@/lib/author";
 import AuthorBox from "@/components/AuthorBox";
-import BoardList from "@/components/BoardList";
+import BoardList, { nearRows } from "@/components/BoardList";
 import AlertBox from "@/components/AlertBox";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -40,10 +40,8 @@ export default async function Page({ params }: P) {
   const idx = all.findIndex((x) => x.slug === r.slug);
   // 글 아래 목록: 추천글 + 지금 글 앞뒤로 10개
   const rows = reportRows();
-  const rest = rows.filter((x) => x.pin === 0 || x.slug === r.slug);
-  const at = rest.findIndex((x) => x.slug === r.slug);
-  const start = Math.max(0, Math.min(at - 4, rest.length - 10));
-  const near = rest.slice(start, start + 10);
+  const href = `/reports/${r.slug}/`;
+  const near = nearRows(rows.filter((x) => !x.pin || x.href === href), href);
   const files = allLibrary().filter((x) => x.type === "file");
   // 글이 고른 자료(머리말 related 또는 본문 속 자료실 링크)가 있으면 그것만, 없으면 같은 분야 자료
   const picked = r.related.map((id) => files.find((x) => x.id === id)).filter((x) => x !== undefined);
@@ -147,7 +145,7 @@ export default async function Page({ params }: P) {
             <h2 className="m-0 text-[19px] font-extrabold">이슈리포트</h2>
             <Link href="/reports/" className="rounded border border-ink bg-white px-4 py-1.5 text-[14px] font-bold text-ink hover:text-ink">목록</Link>
           </div>
-          <BoardList pinned={rows.filter((x) => x.pin > 0 && x.slug !== r.slug).sort((x, y) => x.pin - y.pin)} rows={near} current={r.slug} />
+          <BoardList pinned={rows.filter((x) => x.pin && x.href !== href).sort((x, y) => x.pin! - y.pin!)} rows={near} current={href} />
         </section>
       </div>
       <Footer />

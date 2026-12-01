@@ -2,6 +2,8 @@ import notes from "@/content/accident-notes.json";
 import data from "@/content/feeds/accidents.json";
 import { slugOf, type NewsItem } from "./news";
 import { accKindOf, type AccItem } from "./accKind";
+import { viewCount } from "./views";
+import type { BoardRow } from "@/components/BoardList";
 
 export * from "./accKind";
 
@@ -42,6 +44,29 @@ export const allAccidents = (): AccItem[] =>
       return n?.summary ? { ...y, summary: n.summary, srcUrl: n.url, tags: n.tags, accType: n.kind } : y;
     })
     .sort((a, b) => b.date.localeCompare(a.date));
+
+/** 업종 태그 (나머지 태그는 상황·기인물) */
+export const INDUSTRY = ["건설", "제조", "조선", "물류·유통", "농업·식품", "수산·어업", "청소·시설관리"];
+
+/** 게시판 목록에 쓰는 줄. 번호는 오래된 보도가 1번 */
+export function accidentRows(): BoardRow[] {
+  const all = allAccidents();
+  return all.map((x, i) => {
+    const href = `/accidents/${slugOf(x.id)}/`;
+    const k = accKindOf(x);
+    const tags = x.tags ?? [];
+    return {
+      href,
+      no: all.length - i,
+      title: x.title,
+      cat: k.label || "기타",
+      source: x.source,
+      date: x.date,
+      views: viewCount(href),
+      keys: [`type:${k.icon}`, `field:${x.field}`, ...tags.map((t) => `tag:${t}`), ...tags.filter((t) => INDUSTRY.includes(t)).map((t) => `industry:${t}`)],
+    };
+  });
+}
 
 /** 원문 링크: 언론사 기사 주소를 알면 그 주소, 모르면 수집한 주소 */
 export const sourceUrl = (x: AccItem) => x.srcUrl ?? x.url;

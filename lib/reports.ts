@@ -3,7 +3,8 @@ import path from "node:path";
 import { marked } from "marked";
 import { BASE_PATH } from "./site";
 import { viewCount } from "./views";
-import type { ReportRow } from "@/components/BoardList";
+import { fieldName } from "./fields";
+import type { BoardRow } from "@/components/BoardList";
 
 export type Report = {
   slug: string;
@@ -60,19 +61,22 @@ export function allReports(): Report[] {
 }
 
 /** 게시판 목록에 쓰는 줄. 번호는 오래된 글이 1번 */
-export function reportRows(): ReportRow[] {
+export function reportRows(): BoardRow[] {
   const all = allReports();
-  return all.map((r, i) => ({
-    slug: r.slug,
-    no: all.length - i,
-    title: r.title,
-    series: r.series,
-    field: r.field,
-    date: r.date,
-    views: viewCount(`/reports/${r.slug}/`),
-    pin: r.pin,
-    reviewed: r.reviewed,
-  }));
+  return all.map((r, i) => {
+    const series = r.series?.replace(/ \d+$/, "");
+    return {
+      href: `/reports/${r.slug}/`,
+      no: all.length - i,
+      title: r.title,
+      cat: series ?? fieldName(r.field),
+      date: r.date,
+      views: viewCount(`/reports/${r.slug}/`),
+      keys: [`tab:${r.field}`, ...(series ? [`tab:${series}`] : [])],
+      pin: r.pin,
+      note: r.reviewed ? undefined : "검수 전",
+    };
+  });
 }
 
 export const getReport = (slug: string) => allReports().find((r) => r.slug === slug);

@@ -1,5 +1,7 @@
 import moel from "@/content/feeds/moel.json";
 import curated from "@/content/news.json";
+import { viewCount } from "./views";
+import type { BoardRow } from "@/components/BoardList";
 
 export type NewsItem = {
   id: string;
@@ -28,6 +30,15 @@ export function slugOf(id: string): string {
     h = Math.imul(h, 0x01000193) >>> 0;
   }
   return (id.startsWith("acc-") ? "a" : "n") + h.toString(36);
+}
+
+/** 게시판 목록에 쓰는 줄. 번호는 오래된 소식이 1번 */
+export function newsRows(): BoardRow[] {
+  const all = allNews();
+  return all.map((x, i) => {
+    const href = `/news/${slugOf(x.id)}/`;
+    return { href, no: all.length - i, title: x.title, cat: x.kind, source: x.source, date: x.date, views: viewCount(href), keys: [`field:${x.field}`, `kind:${x.kind}`] };
+  });
 }
 
 export const getNews = (slug: string) => allNews().find((x) => slugOf(x.id) === slug);

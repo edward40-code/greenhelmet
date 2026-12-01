@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import Board from "@/components/Board";
 import SiteShell from "@/components/SiteShell";
 import { AdSlot } from "@/components/ui";
-import { allNews } from "@/lib/news";
-import NewsList from "./NewsList";
+import { FIELDS } from "@/lib/fields";
+import { allNews, newsRows } from "@/lib/news";
 
 export const metadata: Metadata = {
   title: "EHS 소식 · 산업안전·보건·환경 입법예고와 정책자료",
@@ -11,13 +12,22 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
+  const kinds = [...new Set(allNews().map((x) => x.kind))];
   return (
     <SiteShell
       active="news"
       title="소식"
       desc="정책자료 · 입법·행정예고 · 공지"
     >
-      <NewsList items={allNews()} />
+      <div className="pt-8">
+        <Board
+          rows={newsRows()}
+          tabs={FIELDS.map((f) => ({ key: f.key, name: f.name }))}
+          tabParam="field"
+          selects={[{ param: "kind", name: "종류 전체", options: kinds.map((k) => ({ value: k, label: k })) }]}
+          source
+        />
+      </div>
       <p className="m-0 text-[13px] text-muted">저작권은 각 출처에 있습니다.</p>
       <AdSlot slot="post_bottom" />
     </SiteShell>

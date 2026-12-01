@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Header from "@/components/Header";
+import BoardList, { nearRows } from "@/components/BoardList";
 import Footer from "@/components/Footer";
 import { AdSlot } from "@/components/ui";
 import { FieldChip, FormatTile } from "@/components/visual";
-import { allNews, getNews, slugOf } from "@/lib/news";
+import { allNews, getNews, newsRows, slugOf } from "@/lib/news";
 import { allLibrary } from "@/lib/library";
 import { allReports } from "@/lib/reports";
 import { fieldName, fmtDate } from "@/lib/fields";
@@ -29,9 +30,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 export default async function Page({ params }: P) {
   const x = getNews((await params).slug);
   if (!x) notFound();
-  const all = allNews();
-  const sameField = all.filter((o) => o.id !== x.id && o.field === x.field).slice(0, 5);
-  const recent = all.filter((o) => o.id !== x.id && !sameField.includes(o)).slice(0, 5);
+  const here = `/news/${slugOf(x.id)}/`;
   const files = allLibrary().filter((l) => l.type === "file");
   const libs = [...files.filter((l) => l.field === x.field), ...files.filter((l) => l.field !== x.field)].slice(0, 3);
   const reports = allReports().filter((r) => r.field === x.field).slice(0, 2);
@@ -78,32 +77,6 @@ export default async function Page({ params }: P) {
 
         <AdSlot slot="post_bottom" />
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          {sameField.length > 0 && (
-            <section className="card flex flex-col p-5">
-              <h2 className="m-0 mb-1 text-[17px] font-extrabold">{fieldName(x.field)} 소식 더 보기</h2>
-              {sameField.map((o) => (
-                <Link key={o.id} href={`/news/${slugOf(o.id)}/`} className="flex flex-col gap-0.5 border-t border-line-soft py-3 text-ink first:border-t-0 hover:text-accent hover:no-underline">
-                  <span className="text-[15px] leading-snug font-semibold">{o.title}</span>
-                  <span className="text-[13px] text-muted">{o.kind} · {fmtDate(o.date)}</span>
-                </Link>
-              ))}
-            </section>
-          )}
-          {recent.length > 0 && (
-            <section className="card flex flex-col p-5">
-              <h2 className="m-0 mb-1 text-[17px] font-extrabold">최근 소식</h2>
-              {recent.map((o) => (
-                <Link key={o.id} href={`/news/${slugOf(o.id)}/`} className="flex flex-col gap-1 border-t border-line-soft py-3 text-ink first:border-t-0 hover:text-accent hover:no-underline">
-                  <span className="text-[15px] leading-snug font-semibold">{o.title}</span>
-                  <span className="flex items-center gap-2 text-[13px] text-muted"><FieldChip field={o.field} />{fmtDate(o.date)}</span>
-                </Link>
-              ))}
-              <Link href="/news/" className="pt-2 text-[14px] font-bold">전체 소식 →</Link>
-            </section>
-          )}
-        </div>
-
         {reports.length > 0 && (
           <section className="card flex flex-col gap-1 p-5">
             <h2 className="m-0 mb-1 text-[17px] font-extrabold">관련 이슈리포트</h2>
@@ -114,6 +87,14 @@ export default async function Page({ params }: P) {
             ))}
           </section>
         )}
+
+        <section className="flex flex-col gap-3">
+          <div className="flex items-end justify-between gap-3">
+            <h2 className="m-0 text-[19px] font-extrabold">소식</h2>
+            <Link href="/news/" className="rounded border border-ink bg-white px-4 py-1.5 text-[14px] font-bold text-ink hover:text-ink">목록</Link>
+          </div>
+          <BoardList rows={nearRows(newsRows(), here)} current={here} />
+        </section>
       </div>
       <Footer />
     </>

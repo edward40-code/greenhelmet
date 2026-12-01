@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Header from "@/components/Header";
+import BoardList, { nearRows } from "@/components/BoardList";
 import Footer from "@/components/Footer";
 import { AdSlot } from "@/components/ui";
 import { FieldChip, FormatTile } from "@/components/visual";
-import { accKindOf, accLibraryIds, allAccidents, getAccident, sourceUrl } from "@/lib/accidents";
+import { accidentRows, accKindOf, accLibraryIds, allAccidents, getAccident, sourceUrl } from "@/lib/accidents";
 import { slugOf } from "@/lib/news";
 import { getLib } from "@/lib/library";
 import { allReports } from "@/lib/reports";
@@ -34,7 +35,7 @@ export default async function Page({ params }: P) {
   const k = accKindOf(x);
   const all = allAccidents();
   const same = all.filter((o) => o.id !== x.id && accKindOf(o).icon === k.icon).slice(0, 5);
-  const recent = all.filter((o) => o.id !== x.id && !same.includes(o)).slice(0, 5);
+  const here = `/accidents/${slugOf(x.id)}/`;
   const libs = accLibraryIds(x).map(getLib).filter((v): v is NonNullable<typeof v> => !!v);
   const reports = allReports().filter((r) => r.field === x.field).slice(0, 2);
   const sameCount = all.filter((o) => accKindOf(o).icon === k.icon).length;
@@ -97,32 +98,17 @@ export default async function Page({ params }: P) {
 
         <AdSlot slot="post_bottom" />
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          {same.length > 0 && (
-            <section className="card flex flex-col p-5">
-              <h2 className="m-0 mb-1 text-[17px] font-extrabold">{generic ? "그 밖의 산업재해 보도" : `같은 유형(${k.label}) 사고`}</h2>
-              {same.map((o) => (
-                <Link key={o.id} href={`/accidents/${slugOf(o.id)}/`} className="flex flex-col gap-0.5 border-t border-line-soft py-3 text-ink first:border-t-0 hover:text-accent hover:no-underline">
-                  <span className="text-[15px] leading-snug font-semibold">{o.title}</span>
-                  <span className="text-[13px] text-muted">{fmtDate(o.date).slice(5)} · {o.source}</span>
-                </Link>
-              ))}
-            </section>
-          )}
+        {same.length > 0 && (
           <section className="card flex flex-col p-5">
-            <h2 className="m-0 mb-1 text-[17px] font-extrabold">최근 사고속보</h2>
-            {recent.map((o) => {
-              const ok = accKindOf(o);
-              return (
-                <Link key={o.id} href={`/accidents/${slugOf(o.id)}/`} className="flex flex-col gap-0.5 border-t border-line-soft py-3 text-ink first:border-t-0 hover:text-accent hover:no-underline">
-                  <span className="text-[15px] leading-snug font-semibold">{o.title}</span>
-                  <span className="text-[13px] text-muted"><b className="text-danger">{ok.label}</b> · {fmtDate(o.date).slice(5)} · {o.source}</span>
-                </Link>
-              );
-            })}
-            <Link href="/accidents/" className="pt-2 text-[14px] font-bold">전체 사고속보 →</Link>
+            <h2 className="m-0 mb-1 text-[17px] font-extrabold">{generic ? "그 밖의 산업재해 보도" : `같은 유형(${k.label}) 사고`}</h2>
+            {same.map((o) => (
+              <Link key={o.id} href={`/accidents/${slugOf(o.id)}/`} className="flex flex-col gap-0.5 border-t border-line-soft py-3 text-ink first:border-t-0 hover:text-accent hover:no-underline">
+                <span className="text-[15px] leading-snug font-semibold">{o.title}</span>
+                <span className="text-[13px] text-muted">{fmtDate(o.date).slice(5)} · {o.source}</span>
+              </Link>
+            ))}
           </section>
-        </div>
+        )}
 
         {reports.length > 0 && (
           <section className="card flex flex-col gap-1 p-5">
@@ -134,6 +120,14 @@ export default async function Page({ params }: P) {
             ))}
           </section>
         )}
+
+        <section className="flex flex-col gap-3">
+          <div className="flex items-end justify-between gap-3">
+            <h2 className="m-0 text-[19px] font-extrabold">사고속보</h2>
+            <Link href="/accidents/" className="rounded border border-ink bg-white px-4 py-1.5 text-[14px] font-bold text-ink hover:text-ink">목록</Link>
+          </div>
+          <BoardList rows={nearRows(accidentRows(), here)} current={here} />
+        </section>
       </div>
       <Footer />
     </>
