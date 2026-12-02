@@ -61,8 +61,8 @@ function lookup(s: Pick<Sub, "cas" | "name">): OelRow | undefined {
 }
 const GHS = ghsData as unknown as { source: string; rows: Record<string, [string, string, "d" | "v" | ""]> };
 const ghsOf = (cas: string) => GHS.rows[cas.trim()];
-/** CAS 번호로 채울 값: 이름, 유해·위험문구, 발생 형태 */
-function fillOf(cas: string): Partial<Sub> {
+/** CAS 번호로 채울 값: 이름, 유해·위험문구, 발생 형태, 노출기준 */
+function fillOf(cas: string, form: Sub["form"] = "vapor"): Partial<Sub> {
   const t = lookup({ cas, name: "" }), g = ghsOf(cas);
   const p: Partial<Sub> = {};
   if (t || g) p.name = t?.ko ?? g![0];
@@ -72,19 +72,21 @@ function fillOf(cas: string): Partial<Sub> {
   }
   // 고시 비고의 호흡성·흡입성·흄·분진 표기는 분진·흄
   if (!p.form && t?.note && /호흡성|흡입성|흄|분진/.test(t.note)) p.form = "dust";
+  p.oel = autoOel({ cas, name: "", form: p.form ?? form });
   return p;
 }
 const first = (v?: string) => (v && !/^C/i.test(v.trim()) ? parseFloat(v.replace(/,/g, "")) : NaN);
 
 type Oel = { v: number; unit: "ppm" | "mg"; from: string } | null;
 /** 직접 넣은 값이 먼저, 없으면 고시 별표 1 (발생형태에 맞는 단위를 먼저 고른다) */
-function tableOel(s: Sub): Oel {
+function tableOel(s: Pick<Sub, "cas" | "name" | "form">): Oel {
   const r = lookup(s);
   if (!r) return null;
   const p = first(r.tp), m = first(r.tm);
   if (s.form === "dust") return m > 0 ? { v: m, unit: "mg", from: "고시" } : p > 0 ? { v: p, unit: "ppm", from: "고시" } : null;
   return p > 0 ? { v: p, unit: "ppm", from: "고시" } : m > 0 ? { v: m, unit: "mg", from: "고시" } : null;
 }
+const autoOel = (s: Pick<Sub, "cas" | "name" | "form">) => String(tableOel(s)?.v ?? "");
 function oelOf(s: Sub): Oel {
   const t = tableOel(s);
   const own = num(s.oel);
@@ -207,7 +209,8 @@ export default function Chem() {
         const list = m.cas.length ? m.cas : [""];
         for (const c of list) {
           const f = c ? fillOf(c) : {};
-          added.push({ ...blank(0), name: f.name ?? (m.cas.length ? "" : prod), cas: c, form: m.form || f.form || "vapor", bp: m.bp, hcodes: m.hcodes.join(" ") || f.hcodes || "", src: prod });
+          const form = m.form || f.form || "vapor";
+          added.push({ ...blank(0), name: f.name ?? (m.cas.length ? "" : prod), cas: c, form, bp: m.bp, hcodes: m.hcodes.join(" ") || f.hcodes || "", oel: autoOel({ cas: c, name: "", form }), src: prod });
         }
         msgs.push(`${f.name} · 성분 ${m.cas.length}개`);
       } catch {
@@ -243,6 +246,18 @@ export default function Chem() {
   }, [ready, site, date, subs]);
 
   const up = (id: number, p: Partial<Sub>) => setSubs((o) => o.map((s) => (s.id === id ? { ...s, ...p } : s)));
+  // 발생 형태를 바꾸면 자동으로 채운 노출기준도 그 형태의 단위 값으로
+  const setForm = (s: Sub, form: Sub["form"]) => up(s.id, !s.oel.trim() || s.oel === autoOel(s) ? { form, oel: autoOel({ ...s, form }) } : { form });
+  function reset() {
+    if ((site || date || subs.some((x) => x.name || x.cas || x.hcodes || x.amount)) && !window.confirm("입력한 내용을 모두 지울까요?")) return;
+    setSite("");
+    setDate("");
+    setSubs([blank(1)]);
+    setPdfMsg("");
+    try {
+      sessionStorage.removeItem(KEY);
+    } catch {}
+  }
   const rows = subs.map((s) => {
     const e = exposure(s), h = hazard(s);
     return { s, e, h, d: decide(s, e, h), t: s.cas.trim() || s.name.trim() ? lookup(s) : undefined, g: s.cas.trim() ? ghsOf(s.cas) : undefined, ol: oelOf(s) };
@@ -297,11 +312,12 @@ export default function Chem() {
             <label className="flex flex-col gap-1.5 text-[14px] font-bold">물질명<input className="field font-normal" placeholder="예: 톨루엔" value={s.name} onChange={(ev) => up(s.id, { name: ev.target.value })} /></label>
             <label className="flex flex-col gap-1.5 text-[14px] font-bold">CAS 번호<input className="field font-normal" placeholder="예: 108-88-3" value={s.cas} onChange={(ev) => {
               const cas = ev.target.value;
-              const old = fillOf(s.cas), nw = fillOf(cas);
+              const old = fillOf(s.cas, s.form), nw = fillOf(cas, s.form);
               const p: Partial<Sub> = { cas };
               if (!s.name.trim() || s.name === old.name) p.name = nw.name ?? "";
               if (!s.hcodes.trim() || s.hcodes === old.hcodes) p.hcodes = nw.hcodes ?? "";
               if (nw.form) p.form = nw.form;
+              if (!s.oel.trim() || s.oel === old.oel) p.oel = nw.oel ?? "";
               up(s.id, p);
             }} /></label>
           </div>
@@ -322,15 +338,15 @@ export default function Chem() {
           )}
           <span className="flex flex-wrap items-center gap-1.5" role="group" aria-label="발생 형태">
             <span className="mr-1 text-[14px] font-bold">발생 형태</span>
-            <button type="button" aria-pressed={s.form === "vapor"} onClick={() => up(s.id, { form: "vapor" })} className={pill(s.form === "vapor")}>가스·증기·미스트</button>
-            <button type="button" aria-pressed={s.form === "dust"} onClick={() => up(s.id, { form: "dust" })} className={pill(s.form === "dust")}>분진·흄</button>
+            <button type="button" aria-pressed={s.form === "vapor"} onClick={() => setForm(s, "vapor")} className={pill(s.form === "vapor")}>가스·증기·미스트</button>
+            <button type="button" aria-pressed={s.form === "dust"} onClick={() => setForm(s, "dust")} className={pill(s.form === "dust")}>분진·흄</button>
           </span>
 
           <h3 className="m-0 border-b border-line pb-1.5 text-[15px] font-extrabold">노출수준 {e && <span className="text-accent-dark">{e.lv}</span>}</h3>
           <label className="flex items-center gap-2 text-[14px]"><input type="checkbox" checked={s.d1} onChange={(ev) => up(s.id, { d1: ev.target.checked })} />직업병 유소견자(D1) 발생</label>
           <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(220px, 100%), 1fr))" }}>
             <label className="flex flex-col gap-1.5 text-[14px] font-bold">작업환경측정결과 ({U[ol?.unit ?? (s.form === "dust" ? "mg" : "ppm")]})<input type="number" inputMode="decimal" className="field font-normal" value={s.meas} onChange={(ev) => up(s.id, { meas: ev.target.value })} /></label>
-            <label className="flex flex-col gap-1.5 text-[14px] font-bold">노출기준 TWA ({U[ol?.unit ?? (s.form === "dust" ? "mg" : "ppm")]})<input type="number" inputMode="decimal" className="field font-normal" placeholder={ol?.from === "고시" ? `고시 ${ol.v}` : ""} value={s.oel} onChange={(ev) => up(s.id, { oel: ev.target.value })} /></label>
+            <label className="flex flex-col gap-1.5 text-[14px] font-bold">노출기준 TWA ({U[ol?.unit ?? (s.form === "dust" ? "mg" : "ppm")]})<input type="number" inputMode="decimal" className="field font-normal" value={s.oel} onChange={(ev) => up(s.id, { oel: ev.target.value })} /></label>
           </div>
           <span className="flex flex-wrap items-center gap-1.5" role="group" aria-label="하루 취급량">
             <span className="mr-1 text-[14px] font-bold">하루 취급량</span>
@@ -373,6 +389,7 @@ export default function Chem() {
 
       <section aria-label="내려받기" className="card no-print flex flex-wrap items-center gap-2 px-5 py-[18px]">
         <button type="button" onClick={() => setSubs((o) => [...o, blank(Math.max(...o.map((x) => x.id)) + 1)])} className="min-h-[46px] cursor-pointer rounded-md border border-ink bg-white px-5 text-[15px] font-bold text-ink">물질 추가</button>
+        <button type="button" onClick={reset} className="min-h-[46px] cursor-pointer rounded-md border border-line bg-white px-5 text-[15px] font-bold text-muted">초기화</button>
         <button type="button" disabled={!done.length} onClick={exportXlsx} className="min-h-[46px] cursor-pointer rounded-md bg-accent px-5 text-[15px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">엑셀 내려받기</button>
         <button type="button" disabled={!done.length} onClick={() => window.print()} className="min-h-[46px] cursor-pointer rounded-md bg-ink px-5 text-[15px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">인쇄·PDF</button>
       </section>
