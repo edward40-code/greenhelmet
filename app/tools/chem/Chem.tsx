@@ -3,9 +3,11 @@
 // 근거(2026-12-02 대조):
 //  - 표2~표11, 표21: 한국산업안전보건공단 「위험성평가 지침 해설서」(2020) 부록 화학물질 위험성평가(곱셈법) 예시
 //  - 기법 선택: 사업장 위험성평가에 관한 지침(고용노동부고시 제2026-73호) 제9조, 판단 기준은 제11조
+//  - CAS 번호별 유해·위험문구·성상: 화학물질의 분류 및 표시 등에 관한 규정(화학물질안전원고시 제2026-17호) 별표 4 → content/ghs.json (scripts/make_ghs.py)
 //  - CAS 번호별 노출기준·CMR: 화학물질 및 물리적 인자의 노출기준(고용노동부고시 제2020-48호) 별표 1 → content/oel.json (scripts/make_oel.py)
 
 import { useEffect, useRef, useState } from "react";
+import ghsData from "@/content/ghs.json";
 import oelData from "@/content/oel.json";
 import { parseMsds, pdfText } from "@/lib/msds";
 import { BASE_PATH } from "@/lib/site";
@@ -56,6 +58,21 @@ function lookup(s: Pick<Sub, "cas" | "name">): OelRow | undefined {
   let r = s.cas.trim() ? BY_CAS.get(s.cas.trim()) : BY_NAME.get(s.name.replace(/\s/g, ""));
   if (r?.ref) r = BY_NAME.get(r.ref.replace(/\s/g, "")) ?? r;
   return r;
+}
+const GHS = ghsData as unknown as { source: string; rows: Record<string, [string, string, "d" | "v" | ""]> };
+const ghsOf = (cas: string) => GHS.rows[cas.trim()];
+/** CAS 번호로 채울 값: 이름, 유해·위험문구, 발생 형태 */
+function fillOf(cas: string): Partial<Sub> {
+  const t = lookup({ cas, name: "" }), g = ghsOf(cas);
+  const p: Partial<Sub> = {};
+  if (t || g) p.name = t?.ko ?? g![0];
+  if (g) {
+    p.hcodes = g[1];
+    if (g[2]) p.form = g[2] === "d" ? "dust" : "vapor";
+  }
+  // 고시 비고의 호흡성·흡입성·흄·분진 표기는 분진·흄
+  if (!p.form && t?.note && /호흡성|흡입성|흄|분진/.test(t.note)) p.form = "dust";
+  return p;
 }
 const first = (v?: string) => (v && !/^C/i.test(v.trim()) ? parseFloat(v.replace(/,/g, "")) : NaN);
 
@@ -189,8 +206,8 @@ export default function Chem() {
         const prod = m.product || f.name.replace(/\.pdf$/i, "");
         const list = m.cas.length ? m.cas : [""];
         for (const c of list) {
-          const r = c ? lookup({ cas: c, name: "" }) : undefined;
-          added.push({ ...blank(0), name: r?.ko ?? (m.cas.length ? "" : prod), cas: c, form: m.form || "vapor", bp: m.bp, hcodes: m.hcodes.join(" "), src: prod });
+          const f = c ? fillOf(c) : {};
+          added.push({ ...blank(0), name: f.name ?? (m.cas.length ? "" : prod), cas: c, form: m.form || f.form || "vapor", bp: m.bp, hcodes: m.hcodes.join(" ") || f.hcodes || "", src: prod });
         }
         msgs.push(`${f.name} · 성분 ${m.cas.length}개`);
       } catch {
@@ -228,7 +245,7 @@ export default function Chem() {
   const up = (id: number, p: Partial<Sub>) => setSubs((o) => o.map((s) => (s.id === id ? { ...s, ...p } : s)));
   const rows = subs.map((s) => {
     const e = exposure(s), h = hazard(s);
-    return { s, e, h, d: decide(s, e, h), t: s.cas.trim() || s.name.trim() ? lookup(s) : undefined, ol: oelOf(s) };
+    return { s, e, h, d: decide(s, e, h), t: s.cas.trim() || s.name.trim() ? lookup(s) : undefined, g: s.cas.trim() ? ghsOf(s.cas) : undefined, ol: oelOf(s) };
   });
   const done = rows.filter((x) => x.d && (x.s.name.trim() || x.s.cas.trim()));
 
@@ -246,7 +263,7 @@ export default function Chem() {
       { cells: [] },
       { cells: [{ v: "위험성 = 노출수준(1~4) × 유해성(1~4) · 12~16 매우 높음(즉시 개선) · 5~11 높음(가능한 한 빨리 개선) · 3~4 보통(연간계획에 따라 개선, 직업병 유소견자 또는 CMR로 4가 된 경우 허용 불가능) · 1~2 낮음", s: XS.note }], h: 30 },
       { cells: [{ v: "근거: 한국산업안전보건공단 「위험성평가 지침 해설서」(2020) 화학물질 위험성평가 곱셈법 예시 · 평가 기법은 사업장 위험성평가에 관한 지침 제9조에 따라 사업장이 선택", s: XS.note }], h: 30 },
-      { cells: [{ v: "노출기준·CMR: 화학물질 및 물리적 인자의 노출기준(고용노동부고시 제2020-48호) 별표 1", s: XS.note }], h: 22 },
+      { cells: [{ v: "노출기준·CMR: 화학물질 및 물리적 인자의 노출기준(고용노동부고시 제2020-48호) 별표 1 · 유해·위험문구: 화학물질의 분류 및 표시 등에 관한 규정(화학물질안전원고시 제2026-17호) 별표 4 또는 MSDS", s: XS.note }], h: 22 },
     ];
     const n = x.length;
     const blob = buildXlsx([{ name: "화학물질 위험성평가", cols: [6, 20, 13, 8, 26, 8, 26, 8, 10, 11, 18, 20], rows: x, merges: ["A1:L1", `A${n - 2}:L${n - 2}`, `A${n - 1}:L${n - 1}`, `A${n}:L${n}`], landscape: true }]);
@@ -268,7 +285,7 @@ export default function Chem() {
         </div>
       </section>
 
-      {rows.map(({ s, e, h, d, t, ol }, i) => (
+      {rows.map(({ s, e, h, d, t, g, ol }, i) => (
         <section key={s.id} aria-label={`물질 ${i + 1}`} className="card no-print flex flex-col gap-3.5 px-5 py-[18px]">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="m-0 text-[16px] font-extrabold">물질 {i + 1}{s.src && <span className="ml-2 text-[14px] font-normal text-muted">MSDS · {s.src}</span>}</h2>
@@ -280,10 +297,19 @@ export default function Chem() {
             <label className="flex flex-col gap-1.5 text-[14px] font-bold">물질명<input className="field font-normal" placeholder="예: 톨루엔" value={s.name} onChange={(ev) => up(s.id, { name: ev.target.value })} /></label>
             <label className="flex flex-col gap-1.5 text-[14px] font-bold">CAS 번호<input className="field font-normal" placeholder="예: 108-88-3" value={s.cas} onChange={(ev) => {
               const cas = ev.target.value;
-              const r = lookup({ cas, name: "" });
-              up(s.id, r && !s.name.trim() ? { cas, name: r.ko } : { cas });
+              const old = fillOf(s.cas), nw = fillOf(cas);
+              const p: Partial<Sub> = { cas };
+              if (!s.name.trim() || s.name === old.name) p.name = nw.name ?? "";
+              if (!s.hcodes.trim() || s.hcodes === old.hcodes) p.hcodes = nw.hcodes ?? "";
+              if (nw.form) p.form = nw.form;
+              up(s.id, p);
             }} /></label>
           </div>
+          {g && (
+            <p className="m-0 text-[14px]">
+              분류표시 목록 {g[0]} · {g[1]}
+            </p>
+          )}
           {t ? (
             <p className="m-0 text-[14px]">
               노출기준 고시 별표 1 제{t.no}호 {t.ko}
@@ -292,7 +318,7 @@ export default function Chem() {
               {t.note?.replace(/\[[^\]]*\]/g, "").trim() && ` · ${t.note.replace(/\[[^\]]*\]/g, "").trim()}`}
             </p>
           ) : (
-            (s.cas.trim() || s.name.trim()) && <p className="m-0 text-[14px] text-muted">노출기준 고시 별표 1에 없음</p>
+            (s.cas.trim() || s.name.trim()) && <p className="m-0 text-[14px] text-muted">노출기준 고시 별표 1에 없음{!g && s.cas.trim() ? " · 분류표시 목록에 없음" : ""}</p>
           )}
           <span className="flex flex-wrap items-center gap-1.5" role="group" aria-label="발생 형태">
             <span className="mr-1 text-[14px] font-bold">발생 형태</span>
@@ -362,6 +388,7 @@ export default function Chem() {
         </table>
         <p className="m-0 text-muted">한국산업안전보건공단 「위험성평가 지침 해설서」(2020) 화학물질 위험성평가 예시 · 기법은 사업장이 선택 (사업장 위험성평가에 관한 지침 제9조)</p>
         <p className="m-0 text-muted">노출기준·CMR: 화학물질 및 물리적 인자의 노출기준(고용노동부고시 제2020-48호) 별표 1</p>
+        <p className="m-0 text-muted">유해·위험문구: 화학물질의 분류 및 표시 등에 관한 규정(화학물질안전원고시 제2026-17호) 별표 4 분류표시 목록</p>
       </section>
 
       {done.length > 0 && (
