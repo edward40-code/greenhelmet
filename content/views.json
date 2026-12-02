@@ -1,16 +1,17 @@
 {
-  "updated": "2026-12-02T10:32:20.603Z",
+  "updated": "2026-12-02T12:33:10.932Z",
   "pages": {
-    "/": 65,
-    "/library/": 22,
-    "/reports/": 22,
+    "/": 68,
+    "/library/": 23,
+    "/reports/": 23,
     "/library/edu-sapa/": 11,
     "/tools/risk/": 11,
     "/accidents/": 8,
     "/library/checklist-fire-extinguisher/": 8,
     "/news/": 8,
     "/library/work-plan-all/": 7,
-    "/market/": 6,
+    "/market/": 7,
+    "/tools/chem/": 7,
     "/tools/": 6,
     "/library/edu-loto/": 5,
     "/reports/2026-11-22-loto-why-now/": 5,
@@ -64,7 +65,6 @@
     "/library/tbm-log/": 1,
     "/news/moel-20261100730/": 1,
     "/reports/2026-11-19-auditor-eye-3-waste-reconcile/": 1,
-    "/tools/chem/": 1,
     "/tools/tbm/": 1
   },
   "downloads": {
