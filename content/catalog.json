@@ -45,6 +45,12 @@
           "open": true
         },
         {
+          "href": "/tools/chem/",
+          "name": "화학물질 위험성평가",
+          "desc": "취급량, 휘발성, 노출기준, H코드로 위험성 등급을 정합니다",
+          "open": true
+        },
+        {
           "href": "/tools/tbm/",
           "name": "TBM 생성기",
           "desc": "작업 종류를 고르면 회의 자료가 나옵니다",

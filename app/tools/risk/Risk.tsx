@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import data from "@/content/risk-templates.json";
 import { buildXlsx, downloadBlob, XS, type XRow } from "@/lib/xlsx";
 import type { RiskCase } from "@/lib/riskCases";
@@ -36,6 +36,11 @@ type Info = { site: string; proc: string; date: string; kind: string; method: "f
 type Saved = { info: Info; works: string[]; rows: Row[]; people: Person[]; share: string[]; shareDate: string };
 
 const WORKS = (data as unknown as { works: Work[] }).works;
+const INDUSTRIES = ((data as unknown as { industries?: { name: string; works: string[] }[] }).industries ?? []).map((g) => ({
+  name: g.name,
+  works: g.works.filter((id) => WORKS.some((w) => w.id === id)),
+}));
+const FILE_TAG = "greenhelmet-risk";
 const TYPES = (data as { types: Record<MT, string> }).types;
 const KEY = "gh-risk-v1";
 const NL = String.fromCharCode(10);
@@ -132,6 +137,9 @@ export default function Risk({ cases }: { cases: Record<string, RiskCase[]> }) {
   const [d, setD] = useState<Saved>(EMPTY);
   const [ready, setReady] = useState(false);
   const [wipe, setWipe] = useState(false);
+  const [ind, setInd] = useState("");
+  const [loadMsg, setLoadMsg] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
   useEffect(() => {
@@ -190,6 +198,26 @@ export default function Risk({ cases }: { cases: Record<string, RiskCase[]> }) {
       sessionStorage.setItem(TBM_FROM_RISK, JSON.stringify(v));
     } catch {}
     router.push("/tools/tbm/");
+  }
+
+  function saveFile() {
+    const blob = new Blob([JSON.stringify({ tool: FILE_TAG, version: 1, saved: new Date().toISOString(), data: d }, null, 1)], { type: "application/json" });
+    downloadBlob(blob, `위험성평가_${info.site ? info.site.replace(/[\\/:*?"<>|]/g, "") + "_" : ""}${info.date || new Date().toISOString().slice(0, 10)}.json`);
+  }
+
+  async function loadFile(f: File | undefined) {
+    if (!f) return;
+    try {
+      const j = JSON.parse(await f.text());
+      const v = j?.tool === FILE_TAG ? j.data : null;
+      if (!v || typeof v !== "object" || !Array.isArray(v.rows) || !v.info) throw new Error();
+      const rows: Row[] = v.rows.map((r: Partial<Row>) => ({ ...customRow(String(r.work ?? "etc")), ...r, id: uid(), ms: Array.isArray(r.ms) ? r.ms : [] }));
+      setD({ ...EMPTY, ...v, info: { ...EMPTY.info, ...v.info }, rows, works: (v.works ?? []).filter((id: string) => WORKS.some((w) => w.id === id)) });
+      setLoadMsg(`불러옴 · ${f.name}`);
+    } catch {
+      setLoadMsg("불러올 수 없는 파일");
+    }
+    if (fileRef.current) fileRef.current.value = "";
   }
 
   function exportXlsx() {
@@ -352,8 +380,19 @@ export default function Risk({ cases }: { cases: Record<string, RiskCase[]> }) {
 
       <section aria-label="작업 선택" className="card no-print flex flex-col gap-3 px-5 py-[18px]">
         <h2 className="m-0 text-[16px] font-extrabold">2. 작업 선택 <span className="text-[14px] font-normal text-muted">여러 개 선택</span></h2>
+        {INDUSTRIES.length > 0 && (
+          <span className="flex flex-wrap items-center gap-1.5" role="group" aria-label="업종">
+            <span className="mr-1 text-[14px] font-bold">업종</span>
+            {[{ name: "전체", works: [] as string[] }, ...INDUSTRIES].map((g) => {
+              const on = (ind || "전체") === g.name;
+              return (
+                <button key={g.name} type="button" aria-pressed={on} onClick={() => setInd(g.name === "전체" ? "" : g.name)} className={pill(on)}>{g.name}</button>
+              );
+            })}
+          </span>
+        )}
         <div className="flex flex-wrap gap-2">
-          {WORKS.map((w) => {
+          {(ind ? INDUSTRIES.find((g) => g.name === ind)!.works.map((id) => WORKS.find((w) => w.id === id)!) : WORKS).map((w) => {
             const on = d.works.includes(w.id);
             return (
               <button key={w.id} type="button" aria-pressed={on} onClick={() => toggleWork(w)} className={`min-h-[46px] cursor-pointer rounded-md px-4 text-[15px] ${on ? "border-2 border-accent bg-accent font-bold text-white" : "border border-field bg-white text-ink"}`}>
@@ -477,7 +516,11 @@ export default function Risk({ cases }: { cases: Record<string, RiskCase[]> }) {
       <section aria-label="내려받기" className="card no-print flex flex-wrap items-center gap-2 px-5 py-[18px]">
         <button type="button" disabled={used.length === 0} onClick={exportXlsx} className="min-h-[46px] cursor-pointer rounded-md bg-accent px-5 text-[15px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">엑셀 내려받기</button>
         <button type="button" disabled={used.length === 0} onClick={() => window.print()} className="min-h-[46px] cursor-pointer rounded-md bg-ink px-5 text-[15px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">인쇄·PDF</button>
+        <button type="button" disabled={used.length === 0} onClick={saveFile} className="min-h-[46px] cursor-pointer rounded-md border border-ink bg-white px-5 text-[15px] font-bold text-ink disabled:cursor-not-allowed disabled:opacity-40">저장 파일</button>
+        <button type="button" onClick={() => fileRef.current?.click()} className="min-h-[46px] cursor-pointer rounded-md border border-ink bg-white px-5 text-[15px] font-bold text-ink">불러오기</button>
+        <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" onChange={(e) => loadFile(e.target.files?.[0])} />
         <button type="button" disabled={used.length === 0} onClick={sendTbm} className="min-h-[46px] cursor-pointer rounded-md border border-ink bg-white px-5 text-[15px] font-bold text-ink disabled:cursor-not-allowed disabled:opacity-40">TBM으로 보내기</button>
+        {loadMsg && <span className="text-[14px] text-muted">{loadMsg}</span>}
         <span className="ml-auto flex items-center gap-2">
           {wipe ? (
             <>

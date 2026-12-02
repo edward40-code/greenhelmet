@@ -32,6 +32,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/tools/career/",
     "/tools/tbm/",
     "/tools/risk/",
+    "/tools/chem/",
     "/tools/test/",
     ...Object.values(TYPES).map((t) => `/tools/test/result/${t.slug}/`),
     "/about/",

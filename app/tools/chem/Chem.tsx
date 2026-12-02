@@ -1,0 +1,295 @@
+"use client";
+
+// 근거(2026-12-02 대조):
+//  - 표2~표11, 표21: 한국산업안전보건공단 「위험성평가 지침 해설서」(2020) 부록 화학물질 위험성평가(곱셈법) 예시
+//  - 기법 선택: 사업장 위험성평가에 관한 지침(고용노동부고시 제2026-73호) 제9조, 판단 기준은 제11조
+
+import { useEffect, useState } from "react";
+import { buildXlsx, downloadBlob, XS, type XRow } from "@/lib/xlsx";
+
+type Sub = {
+  id: number;
+  name: string;
+  cas: string;
+  form: "dust" | "vapor";
+  amount: "" | "1" | "2" | "3";
+  dusty: "" | "1" | "2" | "3";
+  bp: string;
+  temp: string;
+  vent: "0" | "1" | "2";
+  d1: boolean;
+  meas: string;
+  oel: string;
+  cmr: boolean;
+  hcodes: string;
+};
+
+const blank = (id: number): Sub => ({ id, name: "", cas: "", form: "vapor", amount: "", dusty: "", bp: "", temp: "20", vent: "0", d1: false, meas: "", oel: "", cmr: false, hcodes: "" });
+
+const KEY = "gh-chem-v1";
+const num = (v: string) => (v.trim() === "" ? NaN : parseFloat(v));
+
+// 표7 하루 취급량 × 비산성/휘발성
+const DUST: Record<number, Record<number, number>> = { 3: { 3: 4, 2: 4, 1: 2 }, 2: { 3: 3, 2: 3, 1: 2 }, 1: { 3: 2, 2: 1, 1: 1 } };
+const VAPOR: Record<number, Record<number, number>> = { 3: { 3: 4, 2: 3, 1: 2 }, 2: { 3: 3, 2: 3, 1: 2 }, 1: { 3: 2, 2: 2, 1: 1 } };
+
+// 표11 유해·위험문구 (조합 문구는 구성 문구 중 높은 등급과 같다)
+const CMR_H = ["H340", "H341", "H350", "H351", "H360", "H361"];
+const H4 = ["H300", "H310", "H330", "H334", "H372", ...CMR_H];
+const H3 = ["H301", "H311", "H331", "H314", "H317", "H318", "H335", "H373"];
+const H2 = ["H302", "H312", "H332"];
+
+const AMOUNT = [
+  { v: "1", t: "g·㎖ 단위" },
+  { v: "2", t: "㎏·ℓ 단위" },
+  { v: "3", t: "ton·㎥ 단위" },
+] as const;
+const DUSTY = [
+  { v: "3", t: "고 · 먼지 구름" },
+  { v: "2", t: "중 · 보이나 곧 가라앉음" },
+  { v: "1", t: "저 · 거의 안 보임" },
+] as const;
+const VENT = [
+  { v: "0", t: "그 밖의 상태" },
+  { v: "1", t: "국소배기장치" },
+  { v: "2", t: "원격조작·완전밀폐" },
+] as const;
+
+type Grade = { lv: number; by: string } | null;
+
+function codes(s: string) {
+  return Array.from(new Set((s.toUpperCase().match(/H\d{3}/g) ?? [])));
+}
+
+function exposure(s: Sub): Grade {
+  if (s.d1) return { lv: 4, by: "직업병 유소견자(D1)" };
+  const m = num(s.meas), o = num(s.oel);
+  if (m >= 0 && o > 0) {
+    const p = (m / o) * 100;
+    const lv = p > 100 ? 4 : p > 50 ? 3 : p > 10 ? 2 : 1;
+    return { lv, by: `측정결과 ${Math.round(p * 10) / 10}%` };
+  }
+  if (!s.amount) return null;
+  const a = Number(s.amount);
+  let c = 0;
+  let what = "";
+  if (s.form === "dust") {
+    if (!s.dusty) return null;
+    c = Number(s.dusty);
+    what = `비산성 ${["", "저", "중", "고"][c]}`;
+  } else {
+    const bp = num(s.bp), x = num(s.temp);
+    if (!Number.isFinite(bp) || !Number.isFinite(x)) return null;
+    c = bp < 2 * x + 10 ? 3 : bp <= 5 * x + 50 ? 2 : 1;
+    what = `휘발성 ${["", "저", "중", "고"][c]}`;
+  }
+  const raw = (s.form === "dust" ? DUST : VAPOR)[a][c];
+  const lv = Math.max(1, raw - Number(s.vent));
+  return { lv, by: `취급량 ${["", "소", "중", "대"][a]} · ${what}${s.vent !== "0" ? ` · 환기 −${s.vent}` : ""}` };
+}
+
+function hazard(s: Sub): Grade {
+  const hs = codes(s.hcodes);
+  const cmrH = hs.filter((h) => CMR_H.includes(h));
+  if (s.cmr || cmrH.length) return { lv: 4, by: `CMR${cmrH.length ? ` (${cmrH.join(", ")})` : ""}` };
+  const o = num(s.oel);
+  if (o > 0) {
+    const t = s.form === "dust" ? [0.01, 0.1, 1, 10] : [0.5, 5, 50, 500];
+    if (o <= t[3]) {
+      const lv = o <= t[0] ? 4 : o <= t[1] ? 3 : o <= t[2] ? 2 : 1;
+      return { lv, by: `노출기준 ${o}${s.form === "dust" ? "㎎/㎥" : "ppm"}` };
+    }
+  }
+  if (!hs.length) return null;
+  const lv = Math.max(...hs.map((h) => (H4.includes(h) ? 4 : H3.includes(h) ? 3 : H2.includes(h) ? 2 : 1)));
+  return { lv, by: hs.join(", ") };
+}
+
+function decide(s: Sub, e: Grade, h: Grade) {
+  if (!e || !h) return null;
+  const r = e.lv * h.lv;
+  if (r >= 12) return { r, level: "매우 높음", ok: "허용 불가능", fix: "즉시 개선", rank: 4 };
+  if (r >= 5) return { r, level: "높음", ok: "허용 불가능", fix: "가능한 한 빨리 개선", rank: 3 };
+  if (r >= 3) {
+    const no = r === 4 && ((e.lv === 4 && s.d1) || (h.lv === 4 && h.by.startsWith("CMR")));
+    return { r, level: "보통", ok: no ? "허용 불가능" : "허용 가능", fix: "연간계획에 따라 개선", rank: 2 };
+  }
+  return { r, level: "낮음", ok: "허용 가능", fix: "필요에 따라 개선", rank: 1 };
+}
+
+const pill = (on: boolean) =>
+  `inline-flex min-h-[38px] shrink-0 cursor-pointer items-center justify-center rounded-md border px-2.5 text-[14px] ${
+    on ? "border-accent bg-accent font-bold text-white" : "border-line bg-white text-ink hover:border-ink"
+  }`;
+const lvCls = (rank?: number) => (rank && rank >= 3 ? "font-extrabold text-danger" : rank === 2 ? "font-bold text-ink" : "text-muted");
+
+export default function Chem() {
+  const [site, setSite] = useState("");
+  const [date, setDate] = useState("");
+  const [subs, setSubs] = useState<Sub[]>([blank(1)]);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    try {
+      const v = JSON.parse(sessionStorage.getItem(KEY) || "null");
+      if (v?.subs?.length) {
+        setSubs(v.subs.map((x: Sub, i: number) => ({ ...blank(i + 1), ...x, id: i + 1 })));
+        setSite(v.site ?? "");
+        setDate(v.date ?? "");
+      }
+    } catch {}
+    setReady(true);
+  }, []);
+  useEffect(() => {
+    if (!ready) return;
+    try {
+      sessionStorage.setItem(KEY, JSON.stringify({ site, date, subs }));
+    } catch {}
+  }, [ready, site, date, subs]);
+
+  const up = (id: number, p: Partial<Sub>) => setSubs((o) => o.map((s) => (s.id === id ? { ...s, ...p } : s)));
+  const rows = subs.map((s) => {
+    const e = exposure(s), h = hazard(s);
+    return { s, e, h, d: decide(s, e, h) };
+  });
+  const done = rows.filter((x) => x.d && x.s.name.trim());
+
+  function exportXlsx() {
+    const head = ["번호", "물질명", "CAS 번호", "노출수준", "노출수준 근거", "유해성", "유해성 근거", "위험성", "등급", "허용 여부", "개선 시기"];
+    const x: XRow[] = [
+      { cells: [{ v: "화학물질 위험성평가표", s: XS.title }], h: 26 },
+      { cells: [`사업장: ${site}`, null, null, null, `평가일: ${date}`] },
+      { cells: head, s: XS.head, h: 22 },
+      ...done.map(({ s, e, h, d }, i) => ({
+        cells: [{ v: i + 1, s: XS.center }, s.name, s.cas, { v: e!.lv, s: XS.center }, e!.by, { v: h!.lv, s: XS.center }, h!.by, { v: d!.r, s: XS.center }, { v: d!.level, s: XS.center }, { v: d!.ok, s: XS.center }, d!.fix],
+        s: XS.box,
+        h: 30,
+      })),
+      { cells: [] },
+      { cells: [{ v: "위험성 = 노출수준(1~4) × 유해성(1~4) · 12~16 매우 높음(즉시 개선) · 5~11 높음(가능한 한 빨리 개선) · 3~4 보통(연간계획에 따라 개선, 직업병 유소견자 또는 CMR로 4가 된 경우 허용 불가능) · 1~2 낮음", s: XS.note }], h: 30 },
+      { cells: [{ v: "근거: 한국산업안전보건공단 「위험성평가 지침 해설서」(2020) 화학물질 위험성평가 곱셈법 예시 · 평가 기법은 사업장 위험성평가에 관한 지침 제9조에 따라 사업장이 선택", s: XS.note }], h: 30 },
+    ];
+    const n = x.length;
+    const blob = buildXlsx([{ name: "화학물질 위험성평가", cols: [6, 20, 13, 8, 26, 8, 26, 8, 10, 11, 18], rows: x, merges: ["A1:K1", `A${n - 1}:K${n - 1}`, `A${n}:K${n}`], landscape: true }]);
+    downloadBlob(blob, `화학물질_위험성평가_${date || new Date().toISOString().slice(0, 10)}.xlsx`);
+  }
+
+  return (
+    <>
+      <style>{"@media print{@page{size:A4 landscape;margin:16mm 12mm}}"}</style>
+      <section aria-label="기본 정보" className="card no-print flex flex-col gap-3 px-5 py-[18px]">
+        <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(220px, 100%), 1fr))" }}>
+          <label className="flex flex-col gap-1.5 text-[14px] font-bold">사업장<input className="field font-normal" value={site} onChange={(e) => setSite(e.target.value)} /></label>
+          <label className="flex flex-col gap-1.5 text-[14px] font-bold">평가일<input type="date" className="field font-normal" value={date} onChange={(e) => setDate(e.target.value)} /></label>
+        </div>
+      </section>
+
+      {rows.map(({ s, e, h, d }, i) => (
+        <section key={s.id} aria-label={`물질 ${i + 1}`} className="card no-print flex flex-col gap-3.5 px-5 py-[18px]">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="m-0 text-[16px] font-extrabold">물질 {i + 1}</h2>
+            {subs.length > 1 && (
+              <button type="button" onClick={() => setSubs((o) => o.filter((x) => x.id !== s.id))} className="cursor-pointer border-0 bg-transparent text-[14px] text-muted underline">빼기</button>
+            )}
+          </div>
+          <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(220px, 100%), 1fr))" }}>
+            <label className="flex flex-col gap-1.5 text-[14px] font-bold">물질명<input className="field font-normal" placeholder="예: 톨루엔" value={s.name} onChange={(ev) => up(s.id, { name: ev.target.value })} /></label>
+            <label className="flex flex-col gap-1.5 text-[14px] font-bold">CAS 번호<input className="field font-normal" placeholder="예: 108-88-3" value={s.cas} onChange={(ev) => up(s.id, { cas: ev.target.value })} /></label>
+          </div>
+          <span className="flex flex-wrap items-center gap-1.5" role="group" aria-label="발생 형태">
+            <span className="mr-1 text-[14px] font-bold">발생 형태</span>
+            <button type="button" aria-pressed={s.form === "vapor"} onClick={() => up(s.id, { form: "vapor" })} className={pill(s.form === "vapor")}>가스·증기·미스트</button>
+            <button type="button" aria-pressed={s.form === "dust"} onClick={() => up(s.id, { form: "dust" })} className={pill(s.form === "dust")}>분진·흄</button>
+          </span>
+
+          <h3 className="m-0 border-b border-line pb-1.5 text-[15px] font-extrabold">노출수준 {e && <span className="text-accent-dark">{e.lv}</span>}</h3>
+          <label className="flex items-center gap-2 text-[14px]"><input type="checkbox" checked={s.d1} onChange={(ev) => up(s.id, { d1: ev.target.checked })} />직업병 유소견자(D1) 발생</label>
+          <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(220px, 100%), 1fr))" }}>
+            <label className="flex flex-col gap-1.5 text-[14px] font-bold">작업환경측정결과 ({s.form === "dust" ? "㎎/㎥" : "ppm"})<input type="number" inputMode="decimal" className="field font-normal" value={s.meas} onChange={(ev) => up(s.id, { meas: ev.target.value })} /></label>
+            <label className="flex flex-col gap-1.5 text-[14px] font-bold">노출기준 TWA ({s.form === "dust" ? "㎎/㎥" : "ppm"})<input type="number" inputMode="decimal" className="field font-normal" value={s.oel} onChange={(ev) => up(s.id, { oel: ev.target.value })} /></label>
+          </div>
+          <span className="flex flex-wrap items-center gap-1.5" role="group" aria-label="하루 취급량">
+            <span className="mr-1 text-[14px] font-bold">하루 취급량</span>
+            {AMOUNT.map((o) => <button key={o.v} type="button" aria-pressed={s.amount === o.v} onClick={() => up(s.id, { amount: o.v })} className={pill(s.amount === o.v)}>{o.t}</button>)}
+          </span>
+          {s.form === "dust" ? (
+            <span className="flex flex-wrap items-center gap-1.5" role="group" aria-label="비산성">
+              <span className="mr-1 text-[14px] font-bold">비산성</span>
+              {DUSTY.map((o) => <button key={o.v} type="button" aria-pressed={s.dusty === o.v} onClick={() => up(s.id, { dusty: o.v })} className={pill(s.dusty === o.v)}>{o.t}</button>)}
+            </span>
+          ) : (
+            <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(220px, 100%), 1fr))" }}>
+              <label className="flex flex-col gap-1.5 text-[14px] font-bold">끓는점 (℃)<input type="number" inputMode="decimal" className="field font-normal" value={s.bp} onChange={(ev) => up(s.id, { bp: ev.target.value })} /></label>
+              <label className="flex flex-col gap-1.5 text-[14px] font-bold">사용 온도 (℃)<input type="number" inputMode="decimal" className="field font-normal" value={s.temp} onChange={(ev) => up(s.id, { temp: ev.target.value })} /></label>
+            </div>
+          )}
+          <span className="flex flex-wrap items-center gap-1.5" role="group" aria-label="밀폐·환기">
+            <span className="mr-1 text-[14px] font-bold">밀폐·환기</span>
+            {VENT.map((o) => <button key={o.v} type="button" aria-pressed={s.vent === o.v} onClick={() => up(s.id, { vent: o.v })} className={pill(s.vent === o.v)}>{o.t}</button>)}
+          </span>
+
+          <h3 className="m-0 border-b border-line pb-1.5 text-[15px] font-extrabold">유해성 {h && <span className="text-accent-dark">{h.lv}</span>}</h3>
+          <label className="flex items-center gap-2 text-[14px]"><input type="checkbox" checked={s.cmr} onChange={(ev) => up(s.id, { cmr: ev.target.checked })} />발암성·생식세포 변이원성·생식독성 (1A·1B·2)</label>
+          <label className="flex flex-col gap-1.5 text-[14px] font-bold">MSDS 유해·위험문구<input className="field font-normal" placeholder="예: H225 H304 H315 H336 H361d H373" value={s.hcodes} onChange={(ev) => up(s.id, { hcodes: ev.target.value })} /></label>
+
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 rounded-md bg-[#f4f7f5] px-3.5 py-2.5 text-[15px]">
+            {d ? (
+              <>
+                <span>위험성 <b className="text-[20px]">{d.r}</b></span>
+                <span className={lvCls(d.rank)}>{d.level}</span>
+                <span>{d.ok}</span>
+                <span>{d.fix}</span>
+              </>
+            ) : (
+              <span className="text-muted">노출수준 {e ? e.lv : "-"} × 유해성 {h ? h.lv : "-"}</span>
+            )}
+          </div>
+        </section>
+      ))}
+
+      <section aria-label="내려받기" className="card no-print flex flex-wrap items-center gap-2 px-5 py-[18px]">
+        <button type="button" onClick={() => setSubs((o) => [...o, blank(Math.max(...o.map((x) => x.id)) + 1)])} className="min-h-[46px] cursor-pointer rounded-md border border-ink bg-white px-5 text-[15px] font-bold text-ink">물질 추가</button>
+        <button type="button" disabled={!done.length} onClick={exportXlsx} className="min-h-[46px] cursor-pointer rounded-md bg-accent px-5 text-[15px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">엑셀 내려받기</button>
+        <button type="button" disabled={!done.length} onClick={() => window.print()} className="min-h-[46px] cursor-pointer rounded-md bg-ink px-5 text-[15px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">인쇄·PDF</button>
+      </section>
+
+      <section aria-label="판단 기준" className="card no-print flex flex-col gap-2 px-5 py-[18px] text-[14px]">
+        <h2 className="m-0 text-[16px] font-extrabold">판단 기준</h2>
+        <table className="border-collapse text-[14px]">
+          <tbody>
+            <tr><th className="border border-line px-2 py-1 text-left">노출수준</th><td className="border border-line px-2 py-1">직업병 유소견자 → 측정결과(노출기준 대비 10%·50%·100%) → 하루 취급량 × 비산성·휘발성 − 밀폐·환기 (최소 1)</td></tr>
+            <tr><th className="border border-line px-2 py-1 text-left">유해성</th><td className="border border-line px-2 py-1">CMR → 노출기준(분진 0.01·0.1·1·10㎎/㎥, 증기 0.5·5·50·500ppm) → 유해·위험문구</td></tr>
+            <tr><th className="border border-line px-2 py-1 text-left">위험성</th><td className="border border-line px-2 py-1">노출수준 × 유해성: 12~16 매우 높음 · 5~11 높음 · 3~4 보통 · 1~2 낮음</td></tr>
+          </tbody>
+        </table>
+        <p className="m-0 text-muted">한국산업안전보건공단 「위험성평가 지침 해설서」(2020) 화학물질 위험성평가 예시 · 기법은 사업장이 선택 (사업장 위험성평가에 관한 지침 제9조)</p>
+      </section>
+
+      {done.length > 0 && (
+        <section aria-label="인쇄용 표" className="print-only">
+          <h2 className="text-[18px] font-extrabold">화학물질 위험성평가표</h2>
+          <p className="text-[13px]">사업장: {site} · 평가일: {date}</p>
+          <table className="w-full border-collapse text-[12px]">
+            <thead>
+              <tr>{["번호", "물질명", "CAS", "노출수준", "유해성", "위험성", "등급", "개선 시기"].map((t) => <th key={t} className="border border-ink px-1 py-1">{t}</th>)}</tr>
+            </thead>
+            <tbody>
+              {done.map(({ s, e, h, d }, i) => (
+                <tr key={s.id}>
+                  <td className="border border-ink px-1 py-1 text-center">{i + 1}</td>
+                  <td className="border border-ink px-1 py-1">{s.name}</td>
+                  <td className="border border-ink px-1 py-1">{s.cas}</td>
+                  <td className="border border-ink px-1 py-1">{e!.lv} · {e!.by}</td>
+                  <td className="border border-ink px-1 py-1">{h!.lv} · {h!.by}</td>
+                  <td className="border border-ink px-1 py-1 text-center">{d!.r}</td>
+                  <td className="border border-ink px-1 py-1 text-center">{d!.level}</td>
+                  <td className="border border-ink px-1 py-1">{d!.fix}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
+    </>
+  );
+}
