@@ -4,6 +4,7 @@
 #   (예전 형식 {"acc-...": "요약"} 도 받는다. kind 는 제목만으로 유형이 틀릴 때만 넣는다:
 #    fall 추락, caught 끼임, crush 깔림·붕괴, gas 질식·중독, shock 감전, explosion 폭발, fire 화재, leak 누출, struck 맞음·낙하물, vehicle 차량 충돌, alert 유형 표시 없음)
 #   일터 사고가 아니면 "hide": true 를 넣어 사이트에 보이지 않게 한다
+#   제목에 실명이 있거나 사고 보도가 아니면 요약 없이 {"hide": true, "hideWhy": "실명(회사 대표)"} 만 넣어도 된다
 import json, sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -24,6 +25,12 @@ for k, v in new.items():
     if isinstance(v, str):
         v = {"summary": v}
     summary = " ".join(str(v.get("summary", "")).split())
+    why = str(v.get("hideWhy", "")).strip()
+    if v.get("hide") is True and why and len(summary) < 40:
+        # 원문을 못 읽었어도 제목만으로 숨길 수 있는 경우 (실명, 광고, 사고 보도 아님)
+        notes[k] = {"hide": True, "hideWhy": why, "checked": today}
+        added += 1
+        continue
     if len(summary) < 40:
         print("건너뜀(요약이 너무 짧음):", k)
         continue
@@ -38,6 +45,8 @@ for k, v in new.items():
         entry["kind"] = v["kind"]
     if v.get("hide") is True:
         entry["hide"] = True
+        if why:
+            entry["hideWhy"] = why
     notes[k] = entry
     added += 1
 notes_path.write_text(json.dumps(notes, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
