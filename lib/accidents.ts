@@ -8,7 +8,7 @@ import type { BoardRow } from "@/components/BoardList";
 export * from "./accKind";
 
 /** 언론에 보도된 산업현장 사고 + 운영자가 원문 기사를 읽고 쓴 요약·태그 (보도된 사실만, 실명 제외) */
-type Note = { summary: string; checked: string; url?: string; tags?: string[]; kind?: string; hide?: boolean };
+type Note = { summary?: string; checked?: string; url?: string; tags?: string[]; kind?: string; hide?: boolean; hideWhy?: string };
 const NOTES = notes as Record<string, Note>;
 
 /** 수집한 제목의 꼬리표를 뗀다: 앞의 [속보]·【사고】·[3보], 뒤의 " : 사회" 같은 언론사 섹션명 */
