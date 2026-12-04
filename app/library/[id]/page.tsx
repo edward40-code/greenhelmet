@@ -65,6 +65,16 @@ export default async function Page({ params }: P) {
         ...(t ? { image: `${SITE_URL}${t}` } : {}),
         publisher: { "@type": "Organization", name: SITE.name, url: SITE_URL },
       },
+      ...(x.guide?.length
+        ? [{
+            "@type": "FAQPage",
+            mainEntity: x.guide.map((g) => ({
+              "@type": "Question",
+              name: g.q,
+              acceptedAnswer: { "@type": "Answer", text: g.a.join(" ") },
+            })),
+          }]
+        : []),
     ],
   };
   const GENERIC = new Set(["checklist", "edu", "set", "log", "record", "form", "daily", "safety", "work", "all", "start", "moel", "kosha"]);
