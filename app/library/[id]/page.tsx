@@ -10,7 +10,7 @@ import { allLibrary, getLib } from "@/lib/library";
 import { inventoryOfLibrary } from "@/lib/inventory";
 import { marketOfLibrary } from "@/lib/market";
 import { fmtDate } from "@/lib/fields";
-import { BASE_PATH, SITE } from "@/lib/site";
+import { BASE_PATH, OG_IMAGES, SITE, SITE_URL } from "@/lib/site";
 import AuthorBox from "@/components/AuthorBox";
 import { downloadsText, viewsText } from "@/lib/views";
 import { FormatBadge } from "../LibraryList";
@@ -21,14 +21,19 @@ export const generateStaticParams = () => allLibrary().map((x) => ({ id: x.id })
 
 type P = { params: Promise<{ id: string }> };
 
+const thumbOf = (id: string) => (existsSync(path.join(process.cwd(), "public", "library", "thumbs", `${id}.png`)) ? `/library/thumbs/${id}.png` : null);
+
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const x = getLib((await params).id);
   if (!x) return {};
   const free = x.type === "file" ? " 무료 다운로드" : "";
+  const title = x.seoTitle ?? `${x.title}${free}`;
+  const t = thumbOf(x.id);
   return {
-    title: x.seoTitle ?? `${x.title}${free}`,
+    title,
     description: x.desc,
     alternates: { canonical: `/library/${x.id}/` },
+    openGraph: { type: "website", title, description: x.desc, siteName: SITE.name, locale: "ko_KR", images: t ? [{ url: `${SITE_URL}${t}`, alt: `${x.title} 첫 장` }] : OG_IMAGES },
   };
 }
 
@@ -37,7 +42,31 @@ export default async function Page({ params }: P) {
   if (!x) notFound();
   const inv = inventoryOfLibrary(x.id);
   const mk = marketOfLibrary(x.id);
-  const thumb = existsSync(path.join(process.cwd(), "public", "library", "thumbs", `${x.id}.png`)) ? `${BASE_PATH}/library/thumbs/${x.id}.png` : null;
+  const t = thumbOf(x.id);
+  const thumb = t ? `${BASE_PATH}${t}` : null;
+  const ld = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "자료실", item: `${SITE_URL}/library/` },
+          { "@type": "ListItem", position: 2, name: x.title, item: `${SITE_URL}/library/${x.id}/` },
+        ],
+      },
+      {
+        "@type": x.type === "file" ? "DigitalDocument" : "WebPage",
+        name: x.title,
+        description: x.desc,
+        dateModified: x.updated,
+        inLanguage: "ko",
+        url: `${SITE_URL}/library/${x.id}/`,
+        ...(x.type === "file" ? { encodingFormat: x.format } : {}),
+        ...(t ? { image: `${SITE_URL}${t}` } : {}),
+        publisher: { "@type": "Organization", name: SITE.name, url: SITE_URL },
+      },
+    ],
+  };
   const GENERIC = new Set(["checklist", "edu", "set", "log", "record", "form", "daily", "safety", "work", "all", "start", "moel", "kosha"]);
   const topics = (id: string) => id.split("-").filter((t) => !GENERIC.has(t));
   const mine = new Set(topics(x.id));
@@ -155,6 +184,7 @@ export default async function Page({ params }: P) {
           </section>
         )}
       </div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <Footer />
     </>
   );
