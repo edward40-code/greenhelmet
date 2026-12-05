@@ -641,7 +641,8 @@
       "checklist-fire-monthly",
       "checklist-fire-extinguisher",
       "checklist-hot-work",
-      "hazmat-periodic-check"
+      "hazmat-periodic-check",
+      "edu-hot-work"
     ]
   },
   {
@@ -866,6 +867,46 @@
       "checklist-stop-work",
       "safety-education-record"
     ]
+  },
+  {
+    "id": "edu-hot-work",
+    "title": "용접·용단 화재 예방 교육자료",
+    "category": "교육자료",
+    "field": "fire",
+    "format": "PPTX",
+    "type": "file",
+    "file": "edu-hot-work.pptx",
+    "source": "그린헬멧기사 (법령 원문 기반)",
+    "updated": "2026-12-05",
+    "desc": "용접·용단, 그라인더 작업 전에 작업자와 화재감시자를 모아 20분 동안 설명하는 슬라이드 13장입니다. 화재감시자를 두는 11미터 기준, 작업 전 여섯 가지 조치, 가스용기·호스 취급, 아크용접 감전까지 담았고 장마다 강사가 읽을 말을 노트에 적어 두었습니다.",
+    "basis": "산업안전보건기준에 관한 규칙 제232조~제234조, 제236조, 제239조~제241조의2, 제306조 / 산업안전보건법 시행규칙 [별표 5] 제1호 라목 제2호·제3호·제38호(특별교육 내용), [별표 4](교육시간)",
+    "itemsTitle": "슬라이드 구성",
+    "items": [
+      "화재·폭발 사망사고가 두 배로 늘었습니다 (2026년 상반기)",
+      "이런 작업이 화재위험작업입니다",
+      "이런 곳에는 화재감시자를 둡니다 (작업반경 11m 등)",
+      "불꽃을 내기 전 여섯 가지",
+      "비어 있던 탱크도 다시 봅니다",
+      "화재감시자는 불만 봅니다",
+      "가스용접: 호스와 밸브",
+      "가스용기는 세우고, 묶고, 그늘에",
+      "아크용접은 감전도 막습니다 (자동전격방지기)",
+      "하지 않을 일, 꼭 할 일",
+      "오늘의 약속과 함께 확인하기, 근거와 함께 쓰는 자료"
+    ],
+    "howto": [
+      "슬라이드마다 발표자 노트에 설명할 내용을 적어 두었습니다",
+      "법 조문에 없는 방법은 '현장 권장'으로 따로 표시했습니다",
+      "가연물이 있는 장소의 화재위험작업, 밀폐된 장소·습한 장소의 용접 등은 특별교육 대상입니다. 이 자료만으로 법정 교육시간이 채워지지 않습니다.",
+      "안전작업허가서(PTW) 양식의 화기작업 세부 허가서와 함께 쓰면 좋습니다"
+    ],
+    "related": [
+      "ptw-form",
+      "checklist-hot-work",
+      "checklist-fire-extinguisher",
+      "safety-education-record"
+    ],
+    "report": "2026-12-05-ptw-not-just-signature"
   },
   {
     "id": "committee-set",
@@ -1746,6 +1787,7 @@
     ],
     "related": [
       "ptw-form",
+      "edu-hot-work",
       "checklist-fire-extinguisher"
     ]
   },
@@ -1827,6 +1869,7 @@
     ],
     "related": [
       "checklist-hot-work",
+      "edu-hot-work",
       "checklist-confined-space",
       "checklist-loto",
       "contractor-safety-set"
