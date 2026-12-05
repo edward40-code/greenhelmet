@@ -1,11 +1,11 @@
 {
-  "updated": "2026-12-04T18:12:41.225Z",
+  "updated": "2026-12-05T02:57:32.910Z",
   "pages": {
     "/": 78,
     "/library/": 32,
     "/reports/": 29,
+    "/library/work-plan-all/": 19,
     "/tools/chem/": 19,
-    "/library/work-plan-all/": 18,
     "/tools/": 14,
     "/accidents/": 13,
     "/market/": 12,
@@ -74,7 +74,7 @@
     "/tools/tbm/": 1
   },
   "downloads": {
-    "work-plan-all": 7,
+    "work-plan-all": 8,
     "edu-sapa": 5,
     "safety-manager-log": 5,
     "sapa-half-year-set": 4,
