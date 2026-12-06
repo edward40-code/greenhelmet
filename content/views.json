@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-05T18:15:38.625Z",
+  "updated": "2026-12-06T12:12:16.532Z",
   "pages": {
-    "/": 81,
+    "/": 82,
     "/library/": 37,
     "/reports/": 29,
     "/library/work-plan-all/": 19,
@@ -20,6 +20,7 @@
     "/reports/2026-11-25-annual-safety-plan/": 6,
     "/library/checklist-loto/": 5,
     "/library/edu-law-2027/": 5,
+    "/library/supervisor-log/": 5,
     "/reports/2026-11-22-loto-why-now/": 5,
     "/cert/industrial-safety-engineer/": 4,
     "/inventory/confined-space/": 4,
@@ -29,7 +30,6 @@
     "/library/checklist-fire-monthly/": 4,
     "/library/risk-assessment-set/": 4,
     "/library/safety-management-rule/": 4,
-    "/library/supervisor-log/": 4,
     "/about/": 3,
     "/accidents/a19ud2w7/": 3,
     "/accidents/a1hmatf4/": 3,
