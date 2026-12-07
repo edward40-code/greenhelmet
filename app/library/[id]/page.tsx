@@ -12,6 +12,7 @@ import { marketOfLibrary } from "@/lib/market";
 import { fmtDate } from "@/lib/fields";
 import { BASE_PATH, OG_IMAGES, SITE, SITE_URL } from "@/lib/site";
 import AuthorBox from "@/components/AuthorBox";
+import FeedbackLink from "@/components/FeedbackLink";
 import { downloadsText, viewsText } from "@/lib/views";
 import { FormatBadge } from "../LibraryList";
 import { FieldChip, FormatTile } from "@/components/visual";
@@ -177,6 +178,7 @@ export default async function Page({ params }: P) {
           {x.report && (
             <Link href={`/reports/${x.report}/`} className="text-[15px] font-bold">관련 이슈리포트 읽기 →</Link>
           )}
+          <FeedbackLink label={`${x.title} (${x.id})`} />
           {x.type !== "file" && <p className="m-0 text-[13px] text-muted">저작권 {x.source}</p>}
           {x.source.startsWith(SITE.name) && <AuthorBox label="제작·검수" />}
         </article>
