@@ -5,7 +5,7 @@
   "operator": "그린헬멧기사 운영팀",
   "contactEmail": "greenhelmet.korea@gmail.com",
   "kakaoChannel": null,
-  "adsense": { "client": null, "serve": false, "policyFrom": "2026-12-15", "noticeDate": "2026-12-08" },
+  "adsense": { "client": "ca-pub-4065149228822878", "serve": false, "policyFrom": "2026-12-15", "noticeDate": "2026-12-08" },
   "feedbackForm": "https://docs.google.com/forms/d/e/1FAIpQLSfGDwL0UVyJWHQ75FlHwcC_d3LzzzV1RyWiuVf0QRE5H1ES2g/viewform?usp=pp_url&entry.1535571912=",
   "policyEffectiveDate": "2026-11-20",
   "verification": { "google": "IIEG5q6ADP7ktVm5CyUkBvGYvpvyLLazJ1pZnkutLXE", "naver": "27c6bbed37d9dfd71fe97b70f5a465fb6a35e0a7" },
