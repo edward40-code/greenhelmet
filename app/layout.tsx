@@ -14,6 +14,7 @@ export const metadata: Metadata = {
     ...(SITE.verification.google ? { google: SITE.verification.google } : {}),
     ...(SITE.verification.naver ? { other: { "naver-site-verification": SITE.verification.naver } } : {}),
   },
+  ...(SITE.adsense.client ? { other: { "google-adsense-account": SITE.adsense.client } } : {}),
 };
 
 export const viewport: Viewport = { themeColor: "#16242b", width: "device-width", initialScale: 1 };
@@ -35,6 +36,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${SITE.analytics.gaId}');`}
             </Script>
           </>
+        )}
+        {SITE.adsense.client && SITE.adsense.serve && (
+          <Script src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE.adsense.client}`} strategy="afterInteractive" crossOrigin="anonymous" />
         )}
       </body>
     </html>

@@ -10,9 +10,17 @@ export const metadata: Metadata = {
 
 export default function Page() {
   const who = SITE.operator ?? "사이트 운영자";
+  const ad = SITE.adsense;
+  const pending = new Date().toISOString().slice(0, 10) < ad.policyFrom;
+  const dot = (d: string) => d.split("-").map(Number).join(". ") + ".";
   return (
     <DocShell title="개인정보처리방침">
-      <p className="text-[14px] text-muted">시행일: {SITE.policyEffectiveDate}</p>
+      <p className="text-[14px] text-muted">시행일: {pending ? SITE.policyEffectiveDate : ad.policyFrom}</p>
+      {pending && (
+        <p className="rounded-md border border-line px-4 py-3 text-[15px]">
+          <strong>변경 예정 안내</strong> (공지일 {dot(ad.noticeDate)}) · {dot(ad.policyFrom)}부터 3항에 Google 애드센스 광고 쿠키 안내가 추가됩니다.
+        </p>
+      )}
       <p>{who}(이하 ‘운영자’)는 「개인정보 보호법」에 따라 이용자의 개인정보를 보호하고 관련 고충을 처리하기 위해 이 방침을 둡니다.</p>
 
       <h2>1. 수집하는 개인정보</h2>
@@ -31,7 +39,9 @@ export default function Page() {
       ) : (
         <p>현재 사이트는 광고·분석용 쿠키를 쓰지 않습니다.</p>
       )}
-      <p>안전장터의 제휴 링크(쿠팡 파트너스)를 누르면 쿠팡 사이트로 이동하며, 이때 수수료 정산을 위한 쿠키는 쿠팡이 자기 정책에 따라 설정합니다. 이후 Google 애드센스 등 광고를 도입하면 쿠키의 종류와 목적, 거부 방법을 이 방침에 먼저 반영하고 공지합니다.</p>
+      <p>{pending && <strong>({dot(ad.policyFrom)}부터) </strong>}사이트는 Google LLC의 Google 애드센스로 광고를 게재합니다. Google을 비롯한 제3자 광고 사업자는 쿠키를 사용해 이용자가 이 사이트나 다른 사이트를 방문한 기록을 바탕으로 광고를 게재합니다. Google은 광고 쿠키로 이용자에게 맞춤 광고를 보여 줄 수 있으며, 이 정보는 Google의 정책에 따라 처리되고 운영자는 받아 보지 않습니다.</p>
+      <p>이용자는 Google 광고 설정(adssettings.google.com)에서 맞춤 광고를 끄거나, www.aboutads.info에서 제3자 광고 사업자의 맞춤 광고 쿠키를 거부할 수 있습니다. 브라우저 설정에서 쿠키를 거부해도 사이트 이용에는 지장이 없습니다.</p>
+      <p>안전장터의 제휴 링크(쿠팡 파트너스)를 누르면 쿠팡 사이트로 이동하며, 이때 수수료 정산을 위한 쿠키는 쿠팡이 자기 정책에 따라 설정합니다.</p>
 
       {SITE.kakaoChannel && (
         <p>법 개정 알림은 주식회사 카카오의 카카오톡 채널로 보냅니다. 채널 추가와 수신 거부(채널 차단)는 카카오톡 안에서 하며, 이 과정의 정보는 카카오가 자기 정책에 따라 처리합니다. 운영자는 채널 친구 수만 보고, 이용자가 1:1 채팅을 보낸 경우에 한해 카카오톡 프로필 이름과 채팅 내용을 답변에만 씁니다.</p>

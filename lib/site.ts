@@ -8,6 +8,9 @@ export const SITE = site as {
   contactEmail: string | null;
   /** 카카오톡 채널 홈 주소(예: https://pf.kakao.com/_xxxx). 비어 있으면 알림 받기 상자를 숨긴다 */
   kakaoChannel: string | null;
+  /** 구글 애드센스. client: 게시자 ID(ca-pub-…) → 사이트 확인 meta 태그. serve: 승인 뒤 광고 스크립트를 싣는다.
+   *  policyFrom: 개인정보처리방침 광고 쿠키 항목 시행일(방침 7항: 7일 전 공지), noticeDate: 공지일 */
+  adsense: { client: string | null; serve: boolean; policyFrom: string; noticeDate: string };
   /** 구글 설문지 '미리 채워진 링크'(…/viewform?usp=pp_url&entry.N=…). 비어 있으면 의견 보내기 링크를 숨긴다 */
   feedbackForm: string | null;
   policyEffectiveDate: string;
