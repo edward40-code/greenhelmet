@@ -24,8 +24,8 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   return {
     title: `${x.title} · 사고속보`,
     description: x.summary ?? `${x.source} ${fmtDate(x.date)} 보도. 같은 유형 사고와 예방에 쓰는 점검표·교육자료를 함께 봅니다.`,
-    // 보도 제목만 담은 짧은 페이지라 검색 색인에서는 뺀다 (링크는 따라감)
-    robots: { index: false, follow: true },
+    // 요약이 붙은 사고만 색인한다 (제목뿐인 페이지는 빼고 링크만 따라감)
+    robots: { index: !!x.summary, follow: true },
   };
 }
 
