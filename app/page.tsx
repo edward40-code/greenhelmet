@@ -158,7 +158,7 @@ export default function Home() {
             <Link href={`/library/${feat.id}/`} className="card lift group grid overflow-hidden text-ink hover:text-ink hover:no-underline md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
               {featThumb && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={featThumb} alt="" className="block aspect-[16/9] w-full border-b border-line-soft object-cover object-top md:border-r md:border-b-0" />
+                <img src={featThumb} alt={`${feat.title} 미리보기`} className="block aspect-[16/9] w-full border-b border-line-soft object-cover object-top md:border-r md:border-b-0" />
               )}
               <span className="flex flex-col justify-center gap-1.5 p-5 sm:p-6">
                 <span className="flex items-center gap-3 text-[14px]">
@@ -179,7 +179,7 @@ export default function Home() {
                   <span className="relative block h-[140px] overflow-hidden border-b border-line-soft bg-white">
                     {th && (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={th} alt="" loading="lazy" className="block w-full object-cover object-top" />
+                      <img src={th} alt={`${x.title} 미리보기`} loading="lazy" className="block w-full object-cover object-top" />
                     )}
                     <span className="absolute top-2 right-2"><FormatTile format={x.format} size={40} /></span>
                   </span>
