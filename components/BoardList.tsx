@@ -28,7 +28,7 @@ export function nearRows(rows: BoardRow[], href: string) {
 }
 
 /** 게시판 목록. 휴대폰은 제목 아래에 분류·출처·날짜·조회를 붙인 두 줄 */
-export default function BoardList({ pinned = [], rows, current, source = false }: { pinned?: BoardRow[]; rows: BoardRow[]; current?: string; source?: boolean }) {
+export default function BoardList({ pinned = [], rows, current, source = false, sourceLabel = "출처" }: { pinned?: BoardRow[]; rows: BoardRow[]; current?: string; source?: boolean; sourceLabel?: string }) {
   const cols = source ? COLS_SRC : COLS;
   return (
     <div className="border-t-2 border-ink bg-white">
@@ -36,7 +36,7 @@ export default function BoardList({ pinned = [], rows, current, source = false }
         <span>번호</span>
         <span>분류</span>
         <span>제목</span>
-        {source && <span>출처</span>}
+        {source && <span>{sourceLabel}</span>}
         <span>날짜</span>
         <span>조회</span>
       </div>

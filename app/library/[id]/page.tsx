@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { AdSlot } from "@/components/ui";
-import { allLibrary, getLib } from "@/lib/library";
+import { allLibrary, getLib, libraryRows } from "@/lib/library";
 import { inventoryOfLibrary } from "@/lib/inventory";
 import { marketOfLibrary } from "@/lib/market";
 import { fmtDate } from "@/lib/fields";
@@ -14,7 +14,8 @@ import { BASE_PATH, OG_IMAGES, SITE, SITE_URL } from "@/lib/site";
 import AuthorBox from "@/components/AuthorBox";
 import FeedbackLink from "@/components/FeedbackLink";
 import { downloadsText, viewsText } from "@/lib/views";
-import { FormatBadge } from "../LibraryList";
+import { FormatBadge } from "../FormatBadge";
+import BoardList, { nearRows } from "@/components/BoardList";
 import { FieldChip, FormatTile } from "@/components/visual";
 
 export const dynamicParams = false;
@@ -91,6 +92,8 @@ export default async function Page({ params }: P) {
     .sort((a, b) => b.s - a.s)
     .slice(0, 4)
     .map((r) => r.o);
+  const here = `/library/${x.id}/`;
+  const rows = libraryRows();
   const stat = [viewsText(`/library/${x.id}/`), x.type === "file" ? downloadsText(x.id) : null].filter(Boolean).join(" · ");
   const btn = "inline-flex min-h-[52px] items-center justify-center gap-2 rounded-md bg-accent px-6 text-[17px] font-bold text-white hover:text-white hover:no-underline";
 
@@ -195,6 +198,20 @@ export default async function Page({ params }: P) {
             ))}
           </section>
         )}
+
+        <section className="flex flex-col gap-3">
+          <div className="flex items-end justify-between gap-3">
+            <h2 className="m-0 text-[19px] font-extrabold">자료실</h2>
+            <Link href="/library/" className="rounded border border-ink bg-white px-4 py-1.5 text-[14px] font-bold text-ink hover:text-ink">목록</Link>
+          </div>
+          <BoardList
+            pinned={rows.filter((r) => r.pin && r.href !== here).sort((a, b) => a.pin! - b.pin!)}
+            rows={nearRows(rows.filter((r) => !r.pin || r.href === here), here)}
+            current={here}
+            source
+            sourceLabel="형식"
+          />
+        </section>
       </div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <Footer />

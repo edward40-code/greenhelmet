@@ -12,7 +12,7 @@ type State = { tab: string; sort: "new" | "views"; q: string; page: number; sel:
 const START: State = { tab: "", sort: "new", q: "", page: 1, sel: {} };
 
 /** 게시판: 탭(주소의 ?{tabParam}=) · 고르기 · 정렬 · 제목 검색 · 쪽 번호. 상태는 주소에 남겨 글을 보고 돌아와도 그대로다 */
-export default function Board({ rows, tabs, tabParam = "tab", selects = [], source = false, fixed = [] }: { rows: BoardRow[]; tabs: { key: string; name: string }[]; tabParam?: string; selects?: BoardSelect[]; source?: boolean; fixed?: BoardRow[] }) {
+export default function Board({ rows, tabs, tabParam = "tab", selects = [], source = false, sourceLabel, fixed = [] }: { rows: BoardRow[]; tabs: { key: string; name: string }[]; tabParam?: string; selects?: BoardSelect[]; source?: boolean; sourceLabel?: string; fixed?: BoardRow[] }) {
   const [s, setS] = useState(START);
   const [input, setInput] = useState("");
 
@@ -87,7 +87,7 @@ export default function Board({ rows, tabs, tabParam = "tab", selects = [], sour
       {list.length === 0 && heads.length === 0 ? (
         <p className="m-0 border-t-2 border-ink bg-white px-4 py-10 text-center text-muted">찾는 글이 없습니다</p>
       ) : (
-        <BoardList pinned={heads} rows={list.slice((page - 1) * PAGE, page * PAGE)} source={source} />
+        <BoardList pinned={heads} rows={list.slice((page - 1) * PAGE, page * PAGE)} source={source} sourceLabel={sourceLabel} />
       )}
 
       {pages > 1 && (

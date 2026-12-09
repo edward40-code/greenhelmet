@@ -227,7 +227,8 @@
       "daily-safety-checklist",
       "annual-safety-plan",
       "accident-report-set"
-    ]
+    ],
+    "pin": 2
   },
   {
     "category": "서식·양식",
@@ -284,7 +285,8 @@
       "daily-safety-checklist",
       "checklist-work-start-all",
       "tbm-log"
-    ]
+    ],
+    "pin": 3
   },
   {
     "category": "서식·양식",
@@ -384,7 +386,8 @@
       "checklist-work-start-all",
       "risk-assessment-set",
       "risk-assessment-form"
-    ]
+    ],
+    "pin": 1
   },
   {
     "category": "서식·양식",
@@ -1304,7 +1307,8 @@
     "howto": [
       "법령 내용을 정리한 교육 보조자료이며 법률 자문이 아님",
       "중대시민재해(법 제3장)는 다루지 않음"
-    ]
+    ],
+    "pin": 4
   },
   {
     "id": "edu-confined-space",
