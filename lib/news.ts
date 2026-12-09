@@ -1,5 +1,6 @@
 import moel from "@/content/feeds/moel.json";
 import curated from "@/content/news.json";
+import notes from "@/content/news-notes.json";
 import { viewCount } from "./views";
 import type { BoardRow } from "@/components/BoardList";
 
@@ -12,12 +13,20 @@ export type NewsItem = {
   kind: string;
   field: string;
   summary?: string;
+  points?: string[];
 };
+
+type Note = { summary?: string; points?: string[]; hide?: boolean; hideWhy?: string; checked?: string };
+const NOTES = notes as Record<string, Note>;
 
 /** 자동 수집 + 운영자 등록 소식을 날짜 내림차순으로 */
 export function allNews(): NewsItem[] {
   const map = new Map<string, NewsItem>();
-  for (const x of [...(moel as NewsItem[]), ...(curated as NewsItem[])]) map.set(x.id, x);
+  for (const x of [...(moel as NewsItem[]), ...(curated as NewsItem[])]) {
+    const n = NOTES[x.id];
+    if (n?.hide) continue;
+    map.set(x.id, n?.summary ? { ...x, summary: n.summary, points: n.points } : x);
+  }
   return [...map.values()].sort((a, b) => b.date.localeCompare(a.date));
 }
 

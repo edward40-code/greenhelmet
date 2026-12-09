@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   return {
     title: `${x.title} · ${x.kind}`,
     description: x.summary ?? `${x.source} ${x.kind} (${fmtDate(x.date)}). ${fieldName(x.field)} 분야 관련 자료와 함께 봅니다.`,
-    robots: { index: false, follow: true },
+    robots: { index: !!x.summary, follow: true },
   };
 }
 
@@ -52,7 +52,17 @@ export default async function Page({ params }: P) {
 
       <div className="relative mx-auto -mt-8 flex max-w-[860px] flex-col gap-6 px-4 pb-12 sm:px-5">
         <section className="card flex flex-col gap-4 p-5 sm:p-7">
-          {x.summary && <p className="m-0 text-[17px] leading-relaxed">{x.summary}</p>}
+          {x.summary && <p className="m-0 text-[17px] leading-[1.85]">{x.summary}</p>}
+          {x.points && x.points.length > 0 && (
+            <div className="flex flex-col gap-2 border-t border-line-soft pt-4">
+              <h2 className="m-0 text-[17px] font-extrabold">주요 내용</h2>
+              <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5 text-[16px] leading-relaxed">
+                {x.points.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+            </div>
+          )}
           <div className="flex flex-wrap items-center gap-3">
             <a href={x.url} target="_blank" rel="noopener" className="inline-flex min-h-[48px] items-center gap-2 rounded-lg bg-ink px-5 text-[16px] font-bold text-white hover:text-white hover:no-underline">
               원문 보기 <span className="text-[13px] font-normal opacity-80">{x.source} ↗</span>
