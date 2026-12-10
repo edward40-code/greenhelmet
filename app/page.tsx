@@ -12,8 +12,20 @@ import { accKindOf, allAccidents, shortSummary } from "@/lib/accidents";
 import { allReports } from "@/lib/reports";
 import { allLibrary } from "@/lib/library";
 import { FIELDS, fmtDate } from "@/lib/fields";
-import { BASE_PATH, SITE } from "@/lib/site";
+import { BASE_PATH, SITE, SITE_URL } from "@/lib/site";
 import { market, marketCount } from "@/lib/market";
+import type { Metadata } from "next";
+import JsonLd, { PUBLISHER } from "@/components/JsonLd";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+const SITE_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", "@id": `${SITE_URL}/#site`, name: SITE.name, url: `${SITE_URL}/`, description: SITE.description, inLanguage: "ko", publisher: { "@id": `${SITE_URL}/#org` } },
+    { ...PUBLISHER, description: SITE.description, ...(SITE.contactEmail ? { email: SITE.contactEmail } : {}) },
+  ],
+};
 
 /** 빌드 시각(한국 시간). 사이트는 하루 여러 번 다시 만들어진다 */
 function kstNow() {
@@ -30,8 +42,12 @@ const QUICK: [string, string][] = [
   ["/tools/calc/", "재해율 계산"],
 ];
 
-/** 자료 미리보기 그림 (scripts/make_thumbs.py 로 만든 public/library/thumbs/{id}.png) */
-const thumbOf = (id: string) => (existsSync(path.join(process.cwd(), "public", "library", "thumbs", `${id}.png`)) ? `${BASE_PATH}/library/thumbs/${id}.png` : null);
+/** 자료 미리보기 그림 (scripts/make_thumbs.py 로 만든 public/library/thumbs/{id}.webp, 없으면 png) */
+const thumbOf = (id: string) => {
+  const dir = path.join(process.cwd(), "public", "library", "thumbs");
+  const ext = existsSync(path.join(dir, `${id}.webp`)) ? "webp" : existsSync(path.join(dir, `${id}.png`)) ? "png" : null;
+  return ext ? `${BASE_PATH}/library/thumbs/${id}.${ext}` : null;
+};
 
 export default function Home() {
   const now = kstNow();
@@ -158,7 +174,7 @@ export default function Home() {
             <Link href={`/library/${feat.id}/`} className="card lift group grid overflow-hidden text-ink hover:text-ink hover:no-underline md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
               {featThumb && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={featThumb} alt={`${feat.title} 미리보기`} className="block aspect-[16/9] w-full border-b border-line-soft object-cover object-top md:border-r md:border-b-0" />
+                <img src={featThumb} alt={`${feat.title} 미리보기`} width={760} height={400} fetchPriority="high" className="block aspect-[16/9] w-full border-b border-line-soft object-cover object-top md:border-r md:border-b-0" />
               )}
               <span className="flex flex-col justify-center gap-1.5 p-5 sm:p-6">
                 <span className="flex items-center gap-3 text-[14px]">
@@ -179,7 +195,7 @@ export default function Home() {
                   <span className="relative block h-[140px] overflow-hidden border-b border-line-soft bg-white">
                     {th && (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={th} alt={`${x.title} 미리보기`} loading="lazy" className="block w-full object-cover object-top" />
+                      <img src={th} alt={`${x.title} 미리보기`} width={760} height={400} loading="lazy" decoding="async" className="block w-full object-cover object-top" />
                     )}
                     <span className="absolute top-2 right-2"><FormatTile format={x.format} size={40} /></span>
                   </span>
@@ -232,6 +248,7 @@ export default function Home() {
         </section>
       </div>
 
+      <JsonLd data={SITE_LD} />
       <Footer />
     </>
   );

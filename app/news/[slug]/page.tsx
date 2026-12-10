@@ -11,6 +11,7 @@ import { allLibrary } from "@/lib/library";
 import { allReports } from "@/lib/reports";
 import { fieldName, fmtDate } from "@/lib/fields";
 import { viewsText } from "@/lib/views";
+import JsonLd, { articleLd } from "@/components/JsonLd";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => allNews().map((x) => ({ slug: slugOf(x.id) }));
@@ -24,6 +25,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
     title: `${x.title} · ${x.kind}`,
     description: x.summary ?? `${x.source} ${x.kind} (${fmtDate(x.date)}). ${fieldName(x.field)} 분야 관련 자료와 함께 봅니다.`,
     robots: { index: !!x.summary, follow: true },
+    alternates: { canonical: `/news/${slugOf(x.id)}/` },
   };
 }
 
@@ -106,6 +108,7 @@ export default async function Page({ params }: P) {
           <BoardList rows={nearRows(newsRows(), here)} current={here} />
         </section>
       </div>
+      {x.summary && <JsonLd data={articleLd({ section: "소식", sectionPath: "/news/", path: here, title: x.title, description: x.summary, date: x.date, source: x.source, sourceUrl: x.url })} />}
       <Footer />
     </>
   );

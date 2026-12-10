@@ -1,6 +1,8 @@
 """자료실 미리보기 그림: make_thumbs.ps1 이 뽑은 첫 장(PDF·PNG)을 public/library/thumbs/{id}.png 로 만든다.
+화면에는 같은 이름의 가벼운 .webp 를 쓴다(PNG의 절반 이하 크기).
 위쪽 760x400 부분만 남긴다(카드에서는 윗부분만 보인다)."""
 import pathlib, fitz
+from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / ".thumbs"
@@ -22,4 +24,7 @@ for f in sorted(SRC.iterdir()):
         doc = fitz.open(); pg = doc.new_page(width=img.width, height=img.height); pg.insert_image(pg.rect, pixmap=img)
         zoom = W / img.width
         pg.get_pixmap(matrix=fitz.Matrix(zoom, zoom), alpha=False).save(OUT / (f.stem + ".png"))
+    png = OUT / (f.stem + ".png")
+    if png.exists():
+        Image.open(png).convert("RGB").save(png.with_suffix(".webp"), "WEBP", quality=82, method=6)
     print("thumb", f.stem)

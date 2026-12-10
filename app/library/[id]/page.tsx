@@ -24,6 +24,8 @@ export const generateStaticParams = () => allLibrary().map((x) => ({ id: x.id })
 type P = { params: Promise<{ id: string }> };
 
 const thumbOf = (id: string) => (existsSync(path.join(process.cwd(), "public", "library", "thumbs", `${id}.png`)) ? `/library/thumbs/${id}.png` : null);
+/** 화면용은 가벼운 webp (공유 썸네일은 png 유지) */
+const webpOf = (t: string) => (existsSync(path.join(process.cwd(), "public", t.replace(/\.png$/, ".webp"))) ? t.replace(/\.png$/, ".webp") : t);
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const x = getLib((await params).id);
@@ -45,7 +47,7 @@ export default async function Page({ params }: P) {
   const inv = inventoryOfLibrary(x.id);
   const mk = marketOfLibrary(x.id);
   const t = thumbOf(x.id);
-  const thumb = t ? `${BASE_PATH}${t}` : null;
+  const thumb = t ? `${BASE_PATH}${webpOf(t)}` : null;
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
@@ -132,7 +134,7 @@ export default async function Page({ params }: P) {
           {thumb && (
             <figure className="m-0 overflow-hidden rounded-md border border-line-soft">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={thumb} alt={`${x.title} 첫 장`} loading="lazy" className="block w-full" />
+              <img src={thumb} alt={`${x.title} 첫 장`} width={760} height={400} loading="lazy" decoding="async" className="block h-auto w-full" />
             </figure>
           )}
           {x.basis && (

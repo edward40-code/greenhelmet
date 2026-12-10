@@ -12,6 +12,7 @@ import { getLib } from "@/lib/library";
 import { allReports } from "@/lib/reports";
 import { fmtDate } from "@/lib/fields";
 import { viewsText } from "@/lib/views";
+import JsonLd, { articleLd } from "@/components/JsonLd";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => allAccidents().map((x) => ({ slug: slugOf(x.id) }));
@@ -26,6 +27,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
     description: x.summary ?? `${x.source} ${fmtDate(x.date)} 보도. 같은 유형 사고와 예방에 쓰는 점검표·교육자료를 함께 봅니다.`,
     // 요약이 붙은 사고만 색인한다 (제목뿐인 페이지는 빼고 링크만 따라감)
     robots: { index: !!x.summary, follow: true },
+    alternates: { canonical: `/accidents/${slugOf(x.id)}/` },
   };
 }
 
@@ -129,6 +131,7 @@ export default async function Page({ params }: P) {
           <BoardList rows={nearRows(accidentRows(), here)} current={here} />
         </section>
       </div>
+      {x.summary && <JsonLd data={articleLd({ section: "사고속보", sectionPath: "/accidents/", path: here, title: x.title, description: x.summary, date: x.date, source: x.source, sourceUrl: sourceUrl(x) })} />}
       <Footer />
     </>
   );
