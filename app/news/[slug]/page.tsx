@@ -12,6 +12,7 @@ import { allReports } from "@/lib/reports";
 import { fieldName, fmtDate } from "@/lib/fields";
 import { viewsText } from "@/lib/views";
 import JsonLd, { articleLd } from "@/components/JsonLd";
+import { OG_IMAGES, SITE } from "@/lib/site";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => allNews().map((x) => ({ slug: slugOf(x.id) }));
@@ -21,11 +22,13 @@ type P = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const x = getNews((await params).slug);
   if (!x) return {};
+  const desc = x.summary ?? `${x.source} ${x.kind} (${fmtDate(x.date)}). ${fieldName(x.field)} 분야 관련 자료와 함께 봅니다.`;
   return {
     title: `${x.title} · ${x.kind}`,
-    description: x.summary ?? `${x.source} ${x.kind} (${fmtDate(x.date)}). ${fieldName(x.field)} 분야 관련 자료와 함께 봅니다.`,
+    description: desc,
     robots: { index: !!x.summary, follow: true },
     alternates: { canonical: `/news/${slugOf(x.id)}/` },
+    openGraph: { type: "article", url: `/news/${slugOf(x.id)}/`, title: x.title, description: desc, publishedTime: x.date, siteName: SITE.name, locale: "ko_KR", images: OG_IMAGES },
   };
 }
 

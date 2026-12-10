@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
     description: r.summary,
     alternates: { canonical: `/reports/${r.slug}/` },
     authors: [{ name: AUTHOR.name, url: `${SITE_URL}/about/#operator` }],
-    openGraph: { type: "article", title: r.title, description: r.summary, publishedTime: r.date, siteName: SITE.name, locale: "ko_KR", images: OG_IMAGES },
+    openGraph: { type: "article", url: `/reports/${r.slug}/`, title: r.title, description: r.summary, publishedTime: r.date, siteName: SITE.name, locale: "ko_KR", images: OG_IMAGES },
   };
 }
 
@@ -92,6 +92,15 @@ export default async function Page({ params }: P) {
             dangerouslySetInnerHTML={{
               __html: JSON.stringify({
                 "@context": "https://schema.org",
+                "@graph": [
+                  {
+                    "@type": "BreadcrumbList",
+                    itemListElement: [
+                      { "@type": "ListItem", position: 1, name: "이슈리포트", item: `${SITE_URL}/reports/` },
+                      { "@type": "ListItem", position: 2, name: r.title, item: `${SITE_URL}/reports/${r.slug}/` },
+                    ],
+                  },
+                  {
                 "@type": "Article",
                 headline: r.title,
                 description: r.summary,
@@ -99,8 +108,11 @@ export default async function Page({ params }: P) {
                 inLanguage: "ko",
                 mainEntityOfPage: `${SITE_URL}/reports/${r.slug}/`,
                 author: { "@type": "Person", name: AUTHOR.name, jobTitle: "EHS 컨설턴트", url: `${SITE_URL}/about/#operator`, sameAs: [AUTHOR.company] },
-                publisher: { "@type": "Organization", name: SITE.name, url: `${SITE_URL}/` },
-              }),
+                publisher: { "@type": "Organization", name: SITE.name, url: `${SITE_URL}/`, logo: { "@type": "ImageObject", url: `${SITE_URL}/logo.png` } },
+                image: `${SITE_URL}/og.png`,
+                  },
+                ],
+              }).replace(/</g, "\\u003c"),
             }}
           />
         </article>

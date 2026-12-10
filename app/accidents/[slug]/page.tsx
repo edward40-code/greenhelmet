@@ -13,6 +13,7 @@ import { allReports } from "@/lib/reports";
 import { fmtDate } from "@/lib/fields";
 import { viewsText } from "@/lib/views";
 import JsonLd, { articleLd } from "@/components/JsonLd";
+import { OG_IMAGES, SITE } from "@/lib/site";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => allAccidents().map((x) => ({ slug: slugOf(x.id) }));
@@ -22,12 +23,14 @@ type P = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const x = getAccident((await params).slug);
   if (!x) return {};
+  const desc = x.summary ?? `${x.source} ${fmtDate(x.date)} 보도. 같은 유형 사고와 예방에 쓰는 점검표·교육자료를 함께 봅니다.`;
   return {
     title: `${x.title} · 사고속보`,
-    description: x.summary ?? `${x.source} ${fmtDate(x.date)} 보도. 같은 유형 사고와 예방에 쓰는 점검표·교육자료를 함께 봅니다.`,
+    description: desc,
     // 요약이 붙은 사고만 색인한다 (제목뿐인 페이지는 빼고 링크만 따라감)
     robots: { index: !!x.summary, follow: true },
     alternates: { canonical: `/accidents/${slugOf(x.id)}/` },
+    openGraph: { type: "article", url: `/accidents/${slugOf(x.id)}/`, title: x.title, description: desc, publishedTime: x.date, siteName: SITE.name, locale: "ko_KR", images: OG_IMAGES },
   };
 }
 

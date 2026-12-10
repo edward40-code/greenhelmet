@@ -64,3 +64,14 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+      # 새 글을 네이버·빙에 바로 알린다 (실패해도 배포는 그대로)
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/indexnow.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: IndexNow 알림
+        continue-on-error: true
+        run: sleep 30 && node scripts/indexnow.mjs "${{ steps.deployment.outputs.page_url }}"
