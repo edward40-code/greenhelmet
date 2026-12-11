@@ -181,6 +181,16 @@ export default function Sapa() {
         </section>
       )}
 
+      <section className="no-print card flex flex-col gap-2 p-5">
+        <h2 className="m-0 text-[18px] font-extrabold">중대재해처벌법 바로 알기</h2>
+        <ol className="m-0 flex flex-col gap-1.5 pl-5 text-[15px]">
+          <li><Link href="/reports/2026-12-11-sapa-1-basics/">누구에게 무엇을 요구하는 법인가</Link></li>
+          <li><Link href="/reports/2026-12-11-sapa-2-after-accident/">중대산업재해가 나면 무엇이 따라오나</Link></li>
+          <li><Link href="/reports/2026-12-11-sapa-3-contractor/">도급·용역·위탁을 주면 원청이 챙길 것</Link></li>
+          <li><Link href="/reports/2026-12-11-sapa-4-small-business/">5~49명 사업장은 무엇부터 하나</Link></li>
+        </ol>
+      </section>
+
       <p className="m-0 text-[13px] text-muted">중대재해처벌법 시행령 2025.10.1. 시행본 기준 · 2026.11.20 확인 · 입력값은 창을 닫으면 삭제</p>
     </>
   );
