@@ -11,20 +11,31 @@ export const metadata: Metadata = {
 export default function Page() {
   const who = SITE.operator ?? "사이트 운영자";
   const ad = SITE.adsense;
-  const pending = new Date().toISOString().slice(0, 10) < ad.policyFrom;
+  const today = new Date().toISOString().slice(0, 10);
+  const pending = today < ad.policyFrom;
+  const cm = SITE.comments;
+  const cmPending = today < cm.from;
   const dot = (d: string) => d.split("-").map(Number).join(". ") + ".";
+  const effective = [SITE.policyEffectiveDate, ad.policyFrom, cm.from].filter((d) => d <= today).sort().pop() ?? SITE.policyEffectiveDate;
+  const cmFrom = cmPending ? <strong>({dot(cm.from)}부터) </strong> : null;
   return (
     <DocShell title="개인정보처리방침">
-      <p className="text-[14px] text-muted">시행일: {pending ? SITE.policyEffectiveDate : ad.policyFrom}</p>
+      <p className="text-[14px] text-muted">시행일: {effective}</p>
       {pending && (
         <p className="rounded-md border border-line px-4 py-3 text-[15px]">
           <strong>변경 예정 안내</strong> (공지일 {dot(ad.noticeDate)}) · {dot(ad.policyFrom)}부터 3항에 Google 애드센스 광고 쿠키 안내가 추가됩니다.
         </p>
       )}
+      {cmPending && (
+        <p className="rounded-md border border-line px-4 py-3 text-[15px]">
+          <strong>변경 예정 안내</strong> (공지일 {dot(cm.noticeDate)}) · {dot(cm.from)}부터 댓글 기능을 열면서 1항에 댓글로 받는 정보, 5항에 댓글 저장을 맡기는 업체(Cloudflare)와 국외 이전 내용이 추가됩니다.
+        </p>
+      )}
       <p>{who}(이하 ‘운영자’)는 「개인정보 보호법」에 따라 이용자의 개인정보를 보호하고 관련 고충을 처리하기 위해 이 방침을 둡니다.</p>
 
       <h2>1. 수집하는 개인정보</h2>
-      <p>현재 {SITE.name}는 회원가입, 로그인, 문의 양식을 운영하지 않으며, 이용자에게 이름·연락처 등 개인정보를 입력받지 않습니다.</p>
+      <p>현재 {SITE.name}는 회원가입, 로그인, 문의 양식을 운영하지 않으며, 이용자에게 연락처 등 개인정보를 입력받지 않습니다.</p>
+      <p>{cmFrom}<strong>댓글</strong> · 자료실과 이슈리포트에 댓글을 남기면 이용자가 적은 이름(선택, 비우면 ‘익명’), 댓글 내용, 작성 일시를 저장합니다. 이용 목적은 댓글 게시이며, 이용자가 삭제를 요청하거나 운영자가 이용약관 제5조의2에 따라 지울 때까지 보관합니다. 도배를 막기 위해 접속 IP 주소를 날마다 바뀌는 열쇠로 바꾼 값(원래 IP 주소로 되돌릴 수 없음)만 24시간 보관한 뒤 지웁니다. 이메일·연락처는 받지 않으니 댓글에 개인정보를 적지 말아 주세요.</p>
       <p>중대재해처벌법 점검, 계산기, 경력 계산, TBM 생성기, 안전 성향 테스트에 입력한 값은 이용자의 브라우저 안에서만 처리되며 운영자의 서버로 전송·저장되지 않습니다. 중대재해처벌법 점검의 입력값은 브라우저 창을 닫으면 지워집니다.</p>
 
       <h2>2. 자동으로 생성되는 정보</h2>
@@ -51,7 +62,16 @@ export default function Page() {
       <p>회원 기능(소셜 로그인, 게시판)을 열 때에는 수집 항목, 이용 목적, 보관 기간, 익명 게시판 작성자 정보의 내부 보관 목적(신고 처리) 등을 이 방침에 명시하고 시행 전에 공지합니다.</p>
 
       <h2>5. 개인정보의 제3자 제공과 처리 위탁</h2>
-      <p>운영자는 수집하는 개인정보가 없으므로 제3자에게 제공하거나 처리를 위탁하는 개인정보가 없습니다.</p>
+      <p>운영자는 이용자의 개인정보를 제3자에게 제공하지 않습니다.</p>
+      <p>{cmFrom}댓글의 저장과 전송은 Cloudflare, Inc.의 Workers·D1 서비스에 맡깁니다. 이에 따라 댓글 정보가 국외로 이전됩니다.</p>
+      <ul>
+        <li>이전받는 자: Cloudflare, Inc. (미국, 연락처: privacyquestions@cloudflare.com)</li>
+        <li>이전 국가: 미국 등 Cloudflare 데이터센터가 있는 국가</li>
+        <li>이전 항목: 이름(선택), 댓글 내용, 작성 일시, 변환된 IP 값</li>
+        <li>이전 시기와 방법: 댓글을 등록할 때 네트워크로 전송</li>
+        <li>이용 목적과 보유 기간: 댓글 저장·게시, 1항에 적은 기간</li>
+      </ul>
+      <p>댓글 정보의 국외 이전을 원하지 않으면 댓글을 남기지 않으면 되며, 그래도 사이트의 다른 기능은 모두 이용할 수 있습니다.</p>
 
       <h2>6. 개인정보 보호책임자와 문의</h2>
       {SITE.contactEmail ? (

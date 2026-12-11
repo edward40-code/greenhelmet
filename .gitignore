@@ -15,3 +15,8 @@ mockups/
 # 운영자 원본 자료(정리 전) - 공개하지 않음
 자료실원본/
 .thumbs/
+
+# 댓글 서버 로컬 시험용 (비밀값·로컬 DB)
+comments/.dev.vars
+comments/.wrangler/
+comments/node_modules/

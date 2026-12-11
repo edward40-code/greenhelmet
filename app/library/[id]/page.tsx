@@ -13,6 +13,7 @@ import { fmtDate } from "@/lib/fields";
 import { BASE_PATH, OG_IMAGES, SITE, SITE_URL } from "@/lib/site";
 import AuthorBox from "@/components/AuthorBox";
 import FeedbackLink from "@/components/FeedbackLink";
+import Comments from "@/components/Comments";
 import { downloadsText, viewsText } from "@/lib/views";
 import { FormatBadge } from "../FormatBadge";
 import BoardList, { nearRows } from "@/components/BoardList";
@@ -200,6 +201,8 @@ export default async function Page({ params }: P) {
             ))}
           </section>
         )}
+
+        <Comments page={`library/${x.id}`} />
 
         <section className="flex flex-col gap-3">
           <div className="flex items-end justify-between gap-3">

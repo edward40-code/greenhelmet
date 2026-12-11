@@ -1,0 +1,15 @@
+# 그린헬멧기사 댓글 서버 (Cloudflare Workers + D1)
+# 비밀번호는 여기에 적지 않는다. 운영자가 직접: npx wrangler secret put ADMIN_PASSWORD
+name = "greenhelmet-comments"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# 댓글을 보낼 수 있는 사이트 주소 (쉼표로 구분)
+ALLOWED_ORIGINS = "https://greenhelmet.co.kr,http://localhost:3000"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "greenhelmet-comments"
+# npx wrangler d1 create greenhelmet-comments 를 실행하면 나오는 database_id 를 넣는다
+database_id = "REPLACE_WITH_DATABASE_ID"

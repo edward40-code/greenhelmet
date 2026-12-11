@@ -13,6 +13,8 @@ export const SITE = site as {
   adsense: { client: string | null; serve: boolean; policyFrom: string; noticeDate: string };
   /** 구글 설문지 '미리 채워진 링크'(…/viewform?usp=pp_url&entry.N=…). 비어 있으면 의견 보내기 링크를 숨긴다 */
   feedbackForm: string | null;
+  /** 댓글(comments/ 의 Cloudflare 서버). api: 서버 주소(비우면 댓글 상자 숨김), from: 시작일(이용약관·개인정보처리방침 7일 전 공지), noticeDate: 공지일 */
+  comments: { api: string | null; from: string; noticeDate: string };
   policyEffectiveDate: string;
   verification: { google: string | null; naver: string | null };
   /** gaId: GA4 측정 ID(G-...), gaProperty: 숫자 속성 ID(조회수 수집용), since: 집계 시작일 */

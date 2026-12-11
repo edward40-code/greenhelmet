@@ -15,6 +15,7 @@ import { viewsText } from "@/lib/views";
 import { allLibrary } from "@/lib/library";
 import { FormatTile } from "@/components/visual";
 import ReadProgress from "@/components/ReadProgress";
+import Comments from "@/components/Comments";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => allReports().map((r) => ({ slug: r.slug }));
@@ -130,6 +131,8 @@ export default async function Page({ params }: P) {
             </div>
           </section>
         )}
+
+        <Comments page={`reports/${r.slug}`} />
 
         <AlertBox />
 

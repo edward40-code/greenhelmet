@@ -10,9 +10,18 @@ export const metadata: Metadata = {
 
 export default function Page() {
   const who = SITE.operator ? `${SITE.operator}(이하 ‘운영자’)` : "사이트 운영자(이하 ‘운영자’)";
+  const cm = SITE.comments;
+  const pending = new Date().toISOString().slice(0, 10) < cm.from;
+  const dot = (d: string) => d.split("-").map(Number).join(". ") + ".";
+  const from = pending ? <strong>({dot(cm.from)}부터) </strong> : null;
   return (
     <DocShell title="이용약관">
-      <p className="text-[14px] text-muted">시행일: {SITE.policyEffectiveDate}</p>
+      <p className="text-[14px] text-muted">시행일: {pending ? SITE.policyEffectiveDate : cm.from}</p>
+      {pending && (
+        <p className="rounded-md border border-line px-4 py-3 text-[15px]">
+          <strong>개정 예정 안내</strong> (공지일 {dot(cm.noticeDate)}) · {dot(cm.from)}부터 자료실·이슈리포트 댓글 기능을 열면서 제2조에 댓글을, 제5조의2(댓글)를 새로 둡니다.
+        </p>
+      )}
 
       <h2>제1조 (목적)</h2>
       <p>이 약관은 {who}가 제공하는 {SITE.name}(이하 ‘사이트’)의 이용 조건과 절차, 운영자와 이용자의 권리·의무를 정합니다.</p>
@@ -24,6 +33,7 @@ export default function Page() {
         <li>중대재해처벌법 점검, 지침 인벤토리, TBM 생성기, 단위환산·안전계산, 경력 계산, 안전 성향 테스트 등 브라우저에서 작동하는 도구</li>
         <li>자격증 종목 정보와 출제 유형 정리</li>
         <li>작업별 보호구·장비 안내(안전장터)</li>
+        <li>{from}자료실과 이슈리포트의 댓글</li>
         <li>그 밖에 운영자가 추가로 정해 제공하는 서비스</li>
       </ol>
       <p>현재 사이트는 회원가입 없이 이용합니다. 회원 기능을 도입할 때에는 이 약관을 개정해 미리 알립니다.</p>
@@ -42,6 +52,24 @@ export default function Page() {
       <ol>
         <li>이용자는 사이트를 정상적인 방법으로 이용해야 하며, 자동화된 수단으로 과도한 요청을 보내거나 사이트 운영을 방해해서는 안 됩니다.</li>
         <li>사이트의 글과 디자인을 운영자 허락 없이 복제해 상업적으로 이용해서는 안 됩니다.</li>
+      </ol>
+
+      <h2 id="comments">제5조의2 (댓글)</h2>
+      {from && <p>{from}</p>}
+      <ol>
+        <li>이용자는 자료실과 이슈리포트에 이름(비우면 ‘익명’)을 붙여 댓글을 남길 수 있습니다. 댓글은 운영자가 확인한 뒤에 공개됩니다.</li>
+        <li>운영자는 다음 댓글을 공개하지 않거나 삭제합니다.
+          <ol>
+            <li>다른 사람을 욕하거나 명예를 훼손하는 글</li>
+            <li>특정 사업장이나 사람을 알아볼 수 있게 하면서 사고 책임을 단정하는 글</li>
+            <li>다른 사람의 이름·연락처 등 개인정보를 담은 글</li>
+            <li>광고·홍보, 같은 내용을 되풀이한 글</li>
+            <li>제4조에 어긋나는 시험문제 관련 글</li>
+            <li>그 밖에 법령에 어긋나는 글</li>
+          </ol>
+        </li>
+        <li>댓글 내용의 책임은 쓴 사람에게 있으며, 댓글은 사이트가 확인한 정보가 아닙니다.</li>
+        <li>자기 댓글을 지우고 싶으면 댓글이 달린 페이지와 내용을 적어 운영자 이메일로 알려 주세요. 확인 후 지웁니다.</li>
       </ol>
 
       <h2>제6조 (광고와 제휴)</h2>
