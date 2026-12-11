@@ -6,10 +6,10 @@ compatibility_date = "2026-12-01"
 
 [vars]
 # 댓글을 보낼 수 있는 사이트 주소 (쉼표로 구분)
-ALLOWED_ORIGINS = "https://greenhelmet.co.kr,http://localhost:3000"
+ALLOWED_ORIGINS = "https://greenhelmet.co.kr"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "greenhelmet-comments"
 # npx wrangler d1 create greenhelmet-comments 를 실행하면 나오는 database_id 를 넣는다
-database_id = "REPLACE_WITH_DATABASE_ID"
+database_id = "fa849f04-c72e-485c-8004-93ec20249013"
