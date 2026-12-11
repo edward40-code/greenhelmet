@@ -5,7 +5,7 @@ date: 2026-12-11
 field: safety
 summary: 중대재해처벌법 위반으로 중대산업재해가 나면 경영책임자 개인 처벌, 법인 벌금, 최대 5배 손해배상, 20시간 안전보건교육, 발생사실 공표가 이어질 수 있습니다. 조문별 수위와 조건, 산업안전보건법 처벌과의 차이를 법령 원문 기준으로 정리했습니다.
 sources: 중대재해 처벌 등에 관한 법률 제6조~제8조, 제12조~제15조 (법률 제17907호) | 같은 법 시행령 제6조·제7조·제12조·별표 4 (대통령령 제35805호, 2025. 10. 1. 시행) | 산업안전보건법 제167조·제173조·제174조 (법률 제21534호, 2026. 12. 8. 시행)
-related: corrective-action-plan | accident-report-set | sapa-half-year-set
+related: edu-sapa-accident | corrective-action-plan | accident-report-set | sapa-half-year-set
 reviewed: true
 ---
 
