@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12T00:31:41.194Z",
+  "updated": "2026-12-12T11:15:45.154Z",
   "pages": {
     "/library/": 167,
     "/": 134,
@@ -8,8 +8,8 @@
     "/library/work-plan-all/": 40,
     "/tools/": 38,
     "/library/supervisor-log/": 27,
+    "/library/safety-manager-log/": 24,
     "/library/work-plan-forklift/": 24,
-    "/library/safety-manager-log/": 23,
     "/library/checklist-fire-extinguisher/": 22,
     "/market/": 22,
     "/news/": 21,
@@ -75,6 +75,7 @@
     "/library/chem-release-survey/": 3,
     "/library/daily-safety-checklist/": 3,
     "/library/edu-waste-handling/": 3,
+    "/library/kosha-msds/": 3,
     "/library/ppe-ledger/": 3,
     "/reports/2026-11-19-auditor-eye-3-waste-reconcile/": 3,
     "/reports/2026-12-11-sapa-2-after-accident/": 3,
@@ -89,7 +90,6 @@
     "/library/edu-caught-in/": 2,
     "/library/env-records-calendar/": 2,
     "/library/health-annual-set/": 2,
-    "/library/kosha-msds/": 2,
     "/news/moel-20261100373/": 2,
     "/news/moel-20261100730/": 2,
     "/news/moel-20261100963/": 2,
