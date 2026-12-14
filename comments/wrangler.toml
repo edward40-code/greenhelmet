@@ -11,5 +11,5 @@ ALLOWED_ORIGINS = "https://greenhelmet.co.kr"
 [[d1_databases]]
 binding = "DB"
 database_name = "greenhelmet-comments"
-# npx wrangler d1 create greenhelmet-comments 를 실행하면 나오는 database_id 를 넣는다
+# 클라우드플레어 D1 저장소 번호 (2026-12-11 생성, 아시아 지역)
 database_id = "fa849f04-c72e-485c-8004-93ec20249013"
