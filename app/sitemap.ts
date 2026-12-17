@@ -26,6 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const plain = [
     ...certSlugs().flatMap((s) => [`/cert/${s}/`, ...OPEN_TABS.map((t) => `/cert/${s}/${t}/`)]),
     "/tools/",
+    "/tools/fine/",
     "/tools/sapa/",
     "/tools/calc/",
     "/tools/career/",

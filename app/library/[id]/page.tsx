@@ -222,6 +222,7 @@ export default async function Page({ params }: P) {
           {mk && (
             <Link href={`/market/#${mk.key}`} className="text-[15px] font-bold">{`안전장터: ${mk.name} 보호구·장비 →`}</Link>
           )}
+          {x.tool && <Link href={x.tool.href} className="text-[15px] font-bold">{x.tool.label} →</Link>}
           {x.report && (
             <Link href={`/reports/${x.report}/`} className="text-[15px] font-bold">관련 이슈리포트 읽기 →</Link>
           )}

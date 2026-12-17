@@ -65,7 +65,11 @@
       "msds-management-set",
       "corrective-action-plan"
     ],
-    "report": "2026-11-25-risk-assessment-fine-2027"
+    "report": "2026-11-25-risk-assessment-fine-2027",
+    "tool": {
+      "href": "/tools/fine/",
+      "label": "과태료 계산기 바로 쓰기"
+    }
   },
   {
     "category": "서식·양식",

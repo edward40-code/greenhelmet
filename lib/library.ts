@@ -17,6 +17,7 @@ export type LibItem = {
   desc: string;
   howto?: string[];
   report?: string; // 관련 이슈리포트 slug
+  tool?: { href: string; label: string }; // 사이트에서 바로 쓰는 도구
   basis?: string; // 법적 근거
   items?: string[]; // 점검 항목 미리보기 (법령 원문)
   itemsTitle?: string; // items 제목. 없으면 '들어 있는 점검 항목'
