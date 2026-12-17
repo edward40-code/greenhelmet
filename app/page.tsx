@@ -36,6 +36,7 @@ function kstNow() {
 const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
 
 const QUICK: [string, string][] = [
+  ["/library/inspection-ready-set/", "노동부 감독 대비 서류 28가지"],
   ["/library/checklist-forklift/", "지게차 점검표"],
   ["/library/checklist-confined-space/", "밀폐공간 점검표"],
   ["/library/checklist-fire-extinguisher/", "소화기 점검표"],
