@@ -11,6 +11,7 @@ import { allNews, slugOf } from "@/lib/news";
 import { accKindOf, allAccidents, shortSummary } from "@/lib/accidents";
 import { allReports } from "@/lib/reports";
 import { allLibrary } from "@/lib/library";
+import { viewCount } from "@/lib/views";
 import { FIELDS, fmtDate } from "@/lib/fields";
 import { BASE_PATH, SITE, SITE_URL } from "@/lib/site";
 import { market, marketCount } from "@/lib/market";
@@ -56,10 +57,9 @@ export default function Home() {
   const accidents = allAccidents();
   const reports = allReports().slice(0, 4);
   const files = allLibrary().filter((x) => x.type === "file");
-  const feat = files[0]; // 가장 최근에 올린 자료
-  const featThumb = feat ? thumbOf(feat.id) : null;
-  const rest = files.filter((x) => x.id !== feat?.id);
-  const picks = [...rest.filter((x) => x.category === "법정 점검표").slice(0, 4), ...rest.filter((x) => x.category !== "법정 점검표").slice(0, 4)];
+  const seen = (id: string) => viewCount(`/library/${id}/`) ?? 0;
+  const popular = [...files].sort((a, b) => seen(b.id) - seen(a.id)).slice(0, 8); // 많이 찾는 자료
+  const fresh = files.filter((x) => !popular.includes(x)).slice(0, 4); // 새로 올린 자료
   const fieldCount: Record<string, number> = {};
   news.forEach((x) => (fieldCount[x.field] = (fieldCount[x.field] ?? 0) + 1));
   const tools = catalog.toolGroups.flatMap((g) => g.tools).filter((t) => t.open && t.href !== "/library/");
@@ -70,7 +70,7 @@ export default function Home() {
       <AdSlot slot="top_banner" />
       <h1 className="sr-only">{SITE.name} · {SITE.tagline}</h1>
 
-      {/* 윗부분: 소식 + 사고속보 (메뉴 순서) */}
+      {/* 윗부분: 자료실 */}
       <section className="bg-ink text-white">
         <div className="mx-auto flex max-w-[1240px] flex-col gap-5 px-4 pt-7 pb-10 sm:px-5 sm:pt-9">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
@@ -86,64 +86,43 @@ export default function Home() {
             </nav>
           </div>
 
-          <div className="grid items-start gap-5 lg:grid-cols-2">
-            {/* 소식 */}
-            <div className="flex min-w-0 flex-col overflow-hidden rounded-md bg-white text-ink">
-              <div className="flex items-center justify-between gap-2 bg-accent px-5 py-3 text-white">
-                <h2 className="m-0 text-[18px] font-extrabold">소식</h2>
-                <Link href="/news/" className="text-[14px] font-bold text-white/90 hover:text-white">전체 보기 →</Link>
-              </div>
-              <ul className="m-0 flex list-none flex-col p-0">
-                {news.slice(0, 5).map((x) => (
-                  <li key={x.id} className="border-t border-line-soft first:border-t-0">
-                    <Link href={`/news/${slugOf(x.id)}/`} className="flex flex-col gap-1 px-5 py-3.5 text-ink hover:bg-accent-soft hover:no-underline [&:hover_.t]:underline">
-                      <span className="t text-[16px] leading-[1.45] font-semibold">{x.title}</span>
-                      <span className="flex flex-wrap items-center gap-2 text-[13px] text-muted">
-                        <FieldChip field={x.field} />
-                        {x.kind} {fmtDate(x.date).slice(5)}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <p className="m-0 flex flex-wrap gap-x-3 gap-y-1 border-t border-line-soft px-5 py-3 text-[14px]">
-                <span className="font-bold text-muted">분야</span>
-                {FIELDS.filter((f) => (fieldCount[f.key] ?? 0) > 0).map((f) => (
-                  <Link key={f.key} href={`/news/?field=${f.key}`}>
-                    {f.name} {fieldCount[f.key]}
+          {/* 자료실: 많이 찾는 자료 + 새로 올린 자료 */}
+          <div className="flex items-end justify-between gap-3">
+            <h2 className="m-0 text-[24px] font-extrabold tracking-[-0.5px] sm:text-[28px]">자료실</h2>
+            <Link href="/library/" className="text-[15px] font-bold text-[#f5c518] hover:text-[#f5c518]">{`자료 ${files.length}개 전체 →`}</Link>
+          </div>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {popular.map((x, i) => {
+              const th = thumbOf(x.id);
+              return (
+                <Link key={x.id} href={`/library/${x.id}/`} className="lift flex min-w-0 flex-col overflow-hidden rounded-md bg-white text-ink hover:text-ink hover:no-underline">
+                  <span className="relative block h-[92px] overflow-hidden border-b border-line-soft bg-white sm:h-[130px]">
+                    {th && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={th} alt={`${x.title} 미리보기`} width={760} height={400} loading={i < 4 ? "eager" : "lazy"} decoding="async" className="block w-full object-cover object-top" />
+                    )}
+                    <span className="absolute top-2 right-2"><FormatTile format={x.format} size={36} /></span>
+                  </span>
+                  <span className="flex flex-col gap-1 p-3 sm:p-4">
+                    <span className="text-[15px] leading-snug font-bold sm:text-[16px]">{x.title}</span>
+                    <span className="line-clamp-2 text-[14px] leading-relaxed text-muted max-sm:hidden">{x.desc}</span>
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+          <div className="rounded-md bg-white text-ink">
+            <h3 className="m-0 px-4 pt-3 text-[15px] font-extrabold sm:px-5">새로 올린 자료</h3>
+            <ul className="m-0 grid list-none gap-x-8 px-4 pt-1 pb-2 sm:px-5 md:grid-cols-2">
+              {fresh.map((x) => (
+                <li key={x.id}>
+                  <Link href={`/library/${x.id}/`} className="flex items-center justify-between gap-3 py-2 text-ink">
+                    <span className="min-w-0 text-[15px] leading-snug font-semibold">{x.title}</span>
+                    <span className="shrink-0 text-[13px] text-muted">{fmtDate(x.updated).slice(5)}</span>
                   </Link>
-                ))}
-              </p>
-            </div>
-
-            {/* 사고속보 */}
-            <div className="flex min-w-0 flex-col overflow-hidden rounded-md bg-white text-ink">
-              <div className="flex items-center justify-between gap-2 bg-[#b42318] px-5 py-3 text-white">
-                <h2 className="m-0 text-[18px] font-extrabold">사고속보</h2>
-                <span className="flex gap-4">
-                  <Link href="/accidents/week/" className="text-[14px] font-bold text-white/90 hover:text-white">이번 주</Link>
-                  <Link href="/accidents/" className="text-[14px] font-bold text-white/90 hover:text-white">전체 보기 →</Link>
-                </span>
-              </div>
-              <ul className="m-0 flex list-none flex-col p-0">
-                {accidents.slice(0, 5).map((x) => {
-                  const k = accKindOf(x);
-                  const sum = shortSummary(x.summary);
-                  return (
-                    <li key={x.id} className="border-t border-line-soft first:border-t-0">
-                      <Link href={`/accidents/${slugOf(x.id)}/`} className="flex gap-3 px-5 py-3.5 text-ink hover:bg-[#fff7f6] hover:no-underline [&:hover_.t]:underline">
-                        <span className="w-[52px] shrink-0 pt-0.5 text-[13px] leading-tight font-bold text-danger">{k.label || "\u00a0"}</span>
-                        <span className="flex min-w-0 flex-col gap-0.5">
-                          <span className="t text-[16px] leading-[1.45] font-semibold">{x.title}</span>
-                          {sum && <span className="line-clamp-1 text-[14px] text-muted">{sum}</span>}
-                          <span className="text-[13px] text-muted">{fmtDate(x.date).slice(5)} {x.source}</span>
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
@@ -165,49 +144,68 @@ export default function Home() {
           </ul>
         </section>
 
-        <AlertBox />
-
-        {/* 자료실: 새 자료 + 고른 자료 */}
-        <section className="flex flex-col gap-4">
-          <SectionHead title="자료실" href="/library/" more={`자료 ${files.length}개 전체`} />
-          {feat && (
-            <Link href={`/library/${feat.id}/`} className="card lift group grid overflow-hidden text-ink hover:text-ink hover:no-underline md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-              {featThumb && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={featThumb} alt={`${feat.title} 미리보기`} width={760} height={400} fetchPriority="high" className="block aspect-[16/9] w-full border-b border-line-soft object-cover object-top md:border-r md:border-b-0" />
-              )}
-              <span className="flex flex-col justify-center gap-1.5 p-5 sm:p-6">
-                <span className="flex items-center gap-3 text-[14px]">
-                  <span className="font-extrabold text-accent">새 자료</span>
-                  <span className="text-muted">{fmtDate(feat.updated)}</span>
-                </span>
-                <span className="text-[20px] leading-snug font-extrabold group-hover:underline">{feat.title}</span>
-                <span className="text-[15px] leading-relaxed text-muted">{feat.desc}</span>
-                <span className="mt-2 inline-flex min-h-[40px] items-center self-start rounded-md bg-[#f5c518] px-4 text-[15px] font-extrabold text-ink">{feat.format} 내려받기</span>
-              </span>
-            </Link>
-          )}
-          <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(270px, 100%), 1fr))" }}>
-            {picks.map((x) => {
-              const th = thumbOf(x.id);
-              return (
-                <Link key={x.id} href={`/library/${x.id}/`} className="card lift flex flex-col overflow-hidden text-ink hover:text-ink hover:no-underline">
-                  <span className="relative block h-[140px] overflow-hidden border-b border-line-soft bg-white">
-                    {th && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={th} alt={`${x.title} 미리보기`} width={760} height={400} loading="lazy" decoding="async" className="block w-full object-cover object-top" />
-                    )}
-                    <span className="absolute top-2 right-2"><FormatTile format={x.format} size={40} /></span>
-                  </span>
-                  <span className="flex flex-col gap-1 p-4">
-                    <span className="text-[16px] leading-snug font-bold">{x.title}</span>
-                    <span className="line-clamp-2 text-[14px] leading-relaxed text-muted">{x.desc}</span>
-                  </span>
+        {/* 소식 + 사고속보 */}
+        <div className="grid items-start gap-5 lg:grid-cols-2">
+          {/* 소식 */}
+          <div className="flex min-w-0 flex-col overflow-hidden rounded-md border border-line bg-white text-ink">
+            <div className="flex items-center justify-between gap-2 bg-accent px-5 py-3 text-white">
+              <h2 className="m-0 text-[18px] font-extrabold">소식</h2>
+              <Link href="/news/" className="text-[14px] font-bold text-white/90 hover:text-white">전체 보기 →</Link>
+            </div>
+            <ul className="m-0 flex list-none flex-col p-0">
+              {news.slice(0, 5).map((x) => (
+                <li key={x.id} className="border-t border-line-soft first:border-t-0">
+                  <Link href={`/news/${slugOf(x.id)}/`} className="flex flex-col gap-1 px-5 py-3.5 text-ink hover:bg-accent-soft hover:no-underline [&:hover_.t]:underline">
+                    <span className="t text-[16px] leading-[1.45] font-semibold">{x.title}</span>
+                    <span className="flex flex-wrap items-center gap-2 text-[13px] text-muted">
+                      <FieldChip field={x.field} />
+                      {x.kind} {fmtDate(x.date).slice(5)}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="m-0 flex flex-wrap gap-x-3 gap-y-1 border-t border-line-soft px-5 py-3 text-[14px]">
+              <span className="font-bold text-muted">분야</span>
+              {FIELDS.filter((f) => (fieldCount[f.key] ?? 0) > 0).map((f) => (
+                <Link key={f.key} href={`/news/?field=${f.key}`}>
+                  {f.name} {fieldCount[f.key]}
                 </Link>
-              );
-            })}
+              ))}
+            </p>
           </div>
-        </section>
+
+          {/* 사고속보 */}
+          <div className="flex min-w-0 flex-col overflow-hidden rounded-md border border-line bg-white text-ink">
+            <div className="flex items-center justify-between gap-2 bg-[#b42318] px-5 py-3 text-white">
+              <h2 className="m-0 text-[18px] font-extrabold">사고속보</h2>
+              <span className="flex gap-4">
+                <Link href="/accidents/week/" className="text-[14px] font-bold text-white/90 hover:text-white">이번 주</Link>
+                <Link href="/accidents/" className="text-[14px] font-bold text-white/90 hover:text-white">전체 보기 →</Link>
+              </span>
+            </div>
+            <ul className="m-0 flex list-none flex-col p-0">
+              {accidents.slice(0, 5).map((x) => {
+                const k = accKindOf(x);
+                const sum = shortSummary(x.summary);
+                return (
+                  <li key={x.id} className="border-t border-line-soft first:border-t-0">
+                    <Link href={`/accidents/${slugOf(x.id)}/`} className="flex gap-3 px-5 py-3.5 text-ink hover:bg-[#fff7f6] hover:no-underline [&:hover_.t]:underline">
+                      <span className="w-[52px] shrink-0 pt-0.5 text-[13px] leading-tight font-bold text-danger">{k.label || "\u00a0"}</span>
+                      <span className="flex min-w-0 flex-col gap-0.5">
+                        <span className="t text-[16px] leading-[1.45] font-semibold">{x.title}</span>
+                        {sum && <span className="line-clamp-1 text-[14px] text-muted">{sum}</span>}
+                        <span className="text-[13px] text-muted">{fmtDate(x.date).slice(5)} {x.source}</span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+
+        <AlertBox />
 
         {/* 안전장터 */}
         <section className="flex flex-col gap-4">

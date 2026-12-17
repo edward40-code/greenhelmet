@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { AdSlot } from "@/components/ui";
-import { allLibrary, getLib, libraryRows } from "@/lib/library";
+import { allLibrary, getLib, guideOf, libraryRows } from "@/lib/library";
 import { inventoryOfLibrary } from "@/lib/inventory";
 import { marketOfLibrary } from "@/lib/market";
 import { fmtDate } from "@/lib/fields";
@@ -42,11 +42,25 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   };
 }
 
+const Part = ({ title, children }: { title: string; children: React.ReactNode }) => (
+  <section className="flex flex-col gap-2 border-t border-line pt-5">
+    <h2 className="m-0 text-[18px] font-extrabold">{title}</h2>
+    {children}
+  </section>
+);
+const Bullets = ({ list }: { list: string[] }) => (
+  <ul className="m-0 list-disc pl-5 text-[15px] leading-[1.8]">{list.map((t) => <li key={t}>{t}</li>)}</ul>
+);
+const Steps = ({ rows }: { rows: [string, string][] }) => (
+  <ol className="m-0 list-decimal pl-5 text-[15px] leading-[1.8]">{rows.map(([k, v]) => <li key={k}><strong>{k}</strong> · {v}</li>)}</ol>
+);
+
 export default async function Page({ params }: P) {
   const x = getLib((await params).id);
   if (!x) notFound();
   const inv = inventoryOfLibrary(x.id);
   const mk = marketOfLibrary(x.id);
+  const g = guideOf(x.id);
   const t = thumbOf(x.id);
   const thumb = t ? `${BASE_PATH}${webpOf(t)}` : null;
   const ld = {
@@ -138,29 +152,56 @@ export default async function Page({ params }: P) {
               <img src={thumb} alt={`${x.title} 첫 장`} width={760} height={400} loading="lazy" decoding="async" className="block h-auto w-full" />
             </figure>
           )}
-          {x.basis && (
+          {g && (
+            <>
+              <Part title="언제 쓰나"><Bullets list={g.when} /></Part>
+              <Part title={g.labels?.write ?? "작성 방법"}><Steps rows={g.write} /></Part>
+              {g.sample && (
+                <Part title={g.sample.title}>
+                  <dl className="m-0 border-t border-line text-[15px] leading-[1.7]">
+                    {g.sample.rows.map(([k, v]) => (
+                      <div key={k} className="grid gap-x-4 border-b border-line-soft py-2 last:border-b-0 sm:grid-cols-[170px_minmax(0,1fr)]">
+                        <dt className="font-bold">{k}</dt>
+                        <dd className="m-0">{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </Part>
+              )}
+              <Part title={g.labels?.law ?? "작성 근거"}>
+                <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[15px] leading-[1.7]">
+                  {g.law.map(([k, v]) => (
+                    <li key={k}><strong>{k}</strong><br />{v}</li>
+                  ))}
+                </ul>
+              </Part>
+              <Part title="활용 방법"><Bullets list={g.use} /></Part>
+              <Part title="자주 틀리는 점"><Bullets list={g.miss} /></Part>
+            </>
+          )}
+          {x.basis && !g && (
             <p className="m-0 rounded-md border border-line px-4 py-3 text-[14px] leading-relaxed"><strong>법적 근거</strong> · {x.basis}</p>
           )}
           {x.groups && x.groups.length > 0 && (
-            <section className="flex flex-col gap-3">
-              <h2 className="m-0 text-[16px] font-extrabold">{x.itemsTitle ?? `들어 있는 점검 항목 (${x.groups.reduce((n, g) => n + g.items.length, 0)}개)`}</h2>
-              {x.groups.map((g) => (
-                <div key={g.title}>
-                  <h3 className="m-0 mb-1 text-[15px] font-bold">{g.title}</h3>
-                  <ol className="m-0 pl-5 text-[15px] leading-[1.8]">{g.items.map((h) => <li key={h}>{h}</li>)}</ol>
+            <section className="flex flex-col gap-3 border-t border-line pt-5">
+              <h2 className="m-0 text-[18px] font-extrabold">{x.itemsTitle ?? `들어 있는 점검 항목 (${x.groups.reduce((n, g) => n + g.items.length, 0)}개)`}</h2>
+              {x.groups.map((gr) => (
+                <div key={gr.title}>
+                  <h3 className="m-0 mb-1 text-[15px] font-bold">{gr.title}</h3>
+                  <ol className="m-0 pl-5 text-[15px] leading-[1.8]">{gr.items.map((h) => <li key={h}>{h}</li>)}</ol>
                 </div>
               ))}
             </section>
           )}
           {!x.groups && x.items && x.items.length > 0 && (
-            <section>
-              <h2 className="m-0 mb-1.5 text-[16px] font-extrabold">{x.itemsTitle ?? `들어 있는 점검 항목 (${x.items.length}개)`}</h2>
+            <section className="border-t border-line pt-5">
+              <h2 className="m-0 mb-1.5 text-[18px] font-extrabold">{x.itemsTitle ?? `들어 있는 점검 항목 (${x.items.length}개)`}</h2>
               <ol className="m-0 pl-5 text-[15px] leading-[1.8]">{x.items.map((h) => <li key={h}>{h}</li>)}</ol>
             </section>
           )}
           {x.guide && x.guide.length > 0 && (
-            <section className="flex flex-col gap-3">
-              <h2 className="m-0 text-[18px] font-extrabold">{x.guideTitle ?? "점검 방법"}</h2>
+            <section className="flex flex-col gap-3 border-t border-line pt-5">
+              <h2 className="m-0 text-[18px] font-extrabold">{g && (!x.guideTitle || x.guideTitle === "작성 방법") ? "자주 묻는 질문" : x.guideTitle ?? "점검 방법"}</h2>
               {x.guide.map((g) => (
                 <div key={g.q} className="border-t border-line-soft pt-3 first:border-t-0 first:pt-0">
                   <h3 className="m-0 mb-1 text-[16px] font-bold">{g.q}</h3>

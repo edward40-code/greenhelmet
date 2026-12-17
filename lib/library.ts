@@ -1,4 +1,5 @@
 import data from "@/content/library.json";
+import guides from "@/content/library-guide.json";
 import type { BoardRow } from "@/components/BoardList";
 import { viewCount } from "@/lib/views";
 
@@ -29,6 +30,18 @@ export type LibItem = {
 
 export const allLibrary = () =>
   (data as LibItem[]).slice().sort((a, b) => (a.type === b.type ? b.updated.localeCompare(a.updated) : a.type === "file" ? -1 : 1));
+
+/** 자료별 설명 (content/library-guide.json). 언제 쓰는지 → 작성 방법 → 작성 근거 → 활용 방법 → 자주 틀리는 점 */
+export type LibGuide = {
+  when: string[];
+  write: [string, string][]; // [칸 이름, 쓰는 법]
+  sample?: { title: string; rows: [string, string][] }; // 작성 예
+  law: [string, string][]; // [조문, 요구하는 내용]
+  use: string[];
+  miss: string[];
+  labels?: { write?: string; law?: string }; // 점검표·교육자료는 제목을 바꾼다
+};
+export const guideOf = (id: string) => (guides as unknown as Record<string, LibGuide>)[id];
 
 export const getLib = (id: string) => (data as LibItem[]).find((x) => x.id === id);
 
