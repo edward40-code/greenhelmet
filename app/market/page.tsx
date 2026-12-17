@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: "안전장터 · 작업별 보호구와 안전장비 (안전인증 대상 표시)",
   description: "밀폐공간, 추락, 끼임, 화학물질, 소음, 용접 작업에 쓰는 보호구와 장비를 작업별로 모았습니다. 품목마다 산업안전보건법 안전인증 대상인지와 고를 때 볼 것을 적었습니다.",
   alternates: { canonical: "/market/" },
+  robots: { index: false, follow: true },
 };
 
 const CERT_CLS: Record<string, string> = {

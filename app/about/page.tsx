@@ -55,7 +55,7 @@ export default function Page() {
       {SITE.contactEmail && (
         <>
           <h2>문의</h2>
-          <p><a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a></p>
+          <p><a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a> · 정정·삭제 요청 방법은 <Link href="/contact/">문의</Link></p>
         </>
       )}
     </DocShell>

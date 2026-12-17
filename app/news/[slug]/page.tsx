@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   return {
     title: `${x.title} · ${x.kind}`,
     description: desc,
-    robots: { index: !!x.summary, follow: true },
+    robots: { index: false, follow: true },
     alternates: { canonical: `/news/${slugOf(x.id)}/` },
     openGraph: { type: "article", url: `/news/${slugOf(x.id)}/`, title: x.title, description: desc, publishedTime: x.date, siteName: SITE.name, locale: "ko_KR", images: OG_IMAGES },
   };

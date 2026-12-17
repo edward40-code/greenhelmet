@@ -27,8 +27,8 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   return {
     title: `${x.title} · 사고속보`,
     description: desc,
-    // 요약이 붙은 사고만 색인한다 (제목뿐인 페이지는 빼고 링크만 따라감)
-    robots: { index: !!x.summary, follow: true },
+    // 언론 보도를 줄여 옮긴 페이지라 검색에는 내보내지 않는다 (목록·원문 링크는 그대로)
+    robots: { index: false, follow: true },
     alternates: { canonical: `/accidents/${slugOf(x.id)}/` },
     openGraph: { type: "article", url: `/accidents/${slugOf(x.id)}/`, title: x.title, description: desc, publishedTime: x.date, siteName: SITE.name, locale: "ko_KR", images: OG_IMAGES },
   };

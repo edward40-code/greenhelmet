@@ -5,8 +5,6 @@ import { TYPES } from "@/lib/safetyTest";
 import { allReports } from "@/lib/reports";
 import { allLibrary } from "@/lib/library";
 import { allInventories } from "@/lib/inventory";
-import { allNews, slugOf } from "@/lib/news";
-import { allAccidents } from "@/lib/accidents";
 
 export const dynamic = "force-static";
 
@@ -24,14 +22,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...allLibrary().map((x): [string, Date | undefined] => [`/library/${x.id}/`, day(x.updated)]),
     ["/inventory/", day(allInventories().map((m) => m.checked).sort().pop())],
     ...allInventories().map((m): [string, Date | undefined] => [`/inventory/${m.slug}/`, day(m.checked)]),
-    // 요약을 쓴 소식만 (요약 없는 소식 페이지는 noindex)
-    ...allNews().filter((x) => x.summary).map((x): [string, Date | undefined] => [`/news/${slugOf(x.id)}/`, day(x.date)]),
-    // 요약을 쓴 사고속보만 (요약 없는 사고 페이지는 noindex)
-    ...allAccidents().filter((x) => x.summary).map((x): [string, Date | undefined] => [`/accidents/${slugOf(x.id)}/`, day(x.date)]),
   ];
   const plain = [
     ...certSlugs().flatMap((s) => [`/cert/${s}/`, ...OPEN_TABS.map((t) => `/cert/${s}/${t}/`)]),
-    "/market/",
     "/tools/",
     "/tools/sapa/",
     "/tools/calc/",
@@ -42,6 +35,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/tools/test/",
     ...Object.values(TYPES).map((t) => `/tools/test/result/${t.slug}/`),
     "/about/",
+    "/contact/",
     "/terms/",
     "/privacy/",
   ];
