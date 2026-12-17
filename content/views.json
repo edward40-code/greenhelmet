@@ -1,11 +1,11 @@
 {
-  "updated": "2026-12-16T22:15:31.233Z",
+  "updated": "2026-12-17T01:50:03.070Z",
   "pages": {
     "/library/": 206,
     "/": 147,
     "/accidents/": 75,
     "/reports/": 68,
-    "/library/work-plan-all/": 62,
+    "/library/work-plan-all/": 63,
     "/tools/": 46,
     "/library/edu-law-2027/": 42,
     "/library/checklist-fire-extinguisher/": 36,
@@ -14,8 +14,8 @@
     "/market/": 28,
     "/library/work-plan-forklift/": 27,
     "/news/": 27,
+    "/library/work-plan-heavy/": 24,
     "/library/edu-sapa/": 23,
-    "/library/work-plan-heavy/": 23,
     "/cert/industrial-safety-engineer/": 21,
     "/library/risk-assessment-form/": 21,
     "/library/edu-loto/": 20,
@@ -150,7 +150,7 @@
     "/tools/career/": 1
   },
   "downloads": {
-    "work-plan-all": 21,
+    "work-plan-all": 22,
     "safety-manager-log": 19,
     "edu-law-2027": 16,
     "edu-sapa": 14,
