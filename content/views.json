@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19T15:06:10.613Z",
+  "updated": "2026-12-19T23:56:02.648Z",
   "pages": {
     "/library/": 222,
     "/": 162,
@@ -15,7 +15,7 @@
     "/market/": 33,
     "/library/work-plan-forklift/": 32,
     "/news/": 29,
-    "/cert/industrial-safety-engineer/": 26,
+    "/cert/industrial-safety-engineer/": 27,
     "/library/edu-loto/": 24,
     "/library/edu-sapa/": 24,
     "/library/risk-assessment-form/": 24,
@@ -51,6 +51,7 @@
     "/cert/industrial-safety-engineer/types/": 6,
     "/library/checklist-confined-space/": 6,
     "/library/daily-safety-checklist/": 6,
+    "/library/edu-confined-space/": 6,
     "/library/edu-hot-work/": 6,
     "/library/fire-safety-annual-set/": 6,
     "/library/safety-education-record/": 6,
@@ -59,7 +60,6 @@
     "/accidents/a1yw0ubf/": 5,
     "/accidents/aqrr8tk/": 5,
     "/library/confined-space-program/": 5,
-    "/library/edu-confined-space/": 5,
     "/library/ppe-ledger/": 5,
     "/news/moel-20261100621/": 5,
     "/news/moel-20261200361/": 5,
