@@ -6,7 +6,7 @@ import { AUTHOR } from "@/lib/author";
 
 export const metadata: Metadata = {
   title: "문의",
-  description: `${SITE.name} 문의 안내. 자료·법령 내용 정정, 사고속보 정정·삭제 요청, 저작권 문의를 받습니다.`,
+  description: `${SITE.name} 문의 안내. 자료 요청, 자료·법령 내용 정정, 사고속보 정정·삭제 요청, 저작권 문의를 받습니다.`,
   alternates: { canonical: "/contact/" },
 };
 
@@ -22,6 +22,7 @@ export default function Page() {
 
       <h2>받는 문의</h2>
       <ul>
+        <li id="request"><strong>자료 요청</strong>: 자료실에 없는 양식, 점검표, 교육자료. 업종과 쓰는 곳을 함께 적어 주세요</li>
         <li><strong>자료·법령 내용 정정</strong>: 점검표 항목, 조문 번호, 계산식, 시험 정보가 원문과 다를 때</li>
         <li><strong>사고속보 정정·삭제</strong>: 보도 내용이 바뀌었거나 사실과 다를 때, 당사자·관계자의 게재 중단 요청</li>
         <li><strong>저작권</strong>: 이 사이트에 안내된 자료나 인용에 대한 권리자 문의</li>

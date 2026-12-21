@@ -227,6 +227,7 @@ export default async function Page({ params }: P) {
             <Link href={`/reports/${x.report}/`} className="text-[15px] font-bold">관련 이슈리포트 읽기 →</Link>
           )}
           <FeedbackLink label={`${x.title} (${x.id})`} />
+          <Link href="/contact/#request" className="text-[15px] font-bold">필요한 양식 요청하기 →</Link>
           {x.type !== "file" && <p className="m-0 text-[13px] text-muted">저작권 {x.source}</p>}
           {x.source.startsWith(SITE.name) && <AuthorBox label="제작·검수" />}
         </article>

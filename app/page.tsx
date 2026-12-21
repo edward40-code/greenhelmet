@@ -91,7 +91,7 @@ export default function Home() {
           {/* 자료실: 많이 찾는 자료 + 새로 올린 자료 */}
           <div className="flex items-end justify-between gap-3">
             <h2 className="m-0 text-[24px] font-extrabold tracking-[-0.5px] sm:text-[28px]">자료실</h2>
-            <Link href="/library/" className="text-[15px] font-bold text-[#f5c518] hover:text-[#f5c518]">{`자료 ${files.length}개 전체 →`}</Link>
+            <Link href="/library/" className="text-[15px] font-bold text-[#f5c518] hover:text-[#f5c518]">{`자료 ${allLibrary().length}개 전체 →`}</Link>
           </div>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {popular.map((x, i) => {

@@ -42,7 +42,7 @@ export default function Page() {
 
       <section className="no-print card flex flex-col gap-3 p-5">
         <h2 className={H}>과태료 통지를 받았다면</h2>
-        <ol className="m-0 flex flex-col gap-2 pl-5 text-[15px] leading-relaxed">
+        <ol className="m-0 flex list-decimal flex-col gap-2 pl-5 text-[15px] leading-relaxed">
           <li><b>사전통지</b> · 부과하기 전에 10일 이상의 의견 제출 기간을 줍니다. 이미 고쳤거나 사실과 다르면 사진과 서류를 붙여 냅니다 (질서위반행위규제법 제16조).</li>
           <li><b>자진납부</b> · 의견 제출 기한 안에 내면 20% 범위에서 줄여 줄 수 있습니다. 줄인 금액을 내면 절차가 끝나 이의제기를 할 수 없습니다 (같은 법 제18조, 시행령 제3조·제5조).</li>
           <li><b>이의제기</b> · 부과 통지를 받은 날부터 60일 이내에 서면으로 냅니다. 이의를 제기하면 부과처분은 효력을 잃습니다 (같은 법 제20조).</li>
@@ -51,7 +51,7 @@ export default function Page() {
 
       <section className="no-print card flex flex-col gap-3 p-5">
         <h2 className={H}>2027년부터 생기는 위험성평가 과태료</h2>
-        <ul className="m-0 flex flex-col gap-1.5 pl-5 text-[15px] leading-relaxed">
+        <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5 text-[15px] leading-relaxed">
           <li>위험성평가를 하지 않으면 1천만 원 이하</li>
           <li>근로자를 참여시키지 않거나 결과를 알리지 않으면 500만 원 이하</li>
           <li>기록을 남기거나 보존하지 않으면 300만 원 이하</li>

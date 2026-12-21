@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
 import { OPEN_TABS, certSlugs } from "@/lib/certs";
-import { TYPES } from "@/lib/safetyTest";
 import { allReports } from "@/lib/reports";
 import { allLibrary } from "@/lib/library";
 import { allInventories } from "@/lib/inventory";
@@ -34,7 +33,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/tools/risk/",
     "/tools/chem/",
     "/tools/test/",
-    ...Object.values(TYPES).map((t) => `/tools/test/result/${t.slug}/`),
     "/about/",
     "/contact/",
     "/terms/",

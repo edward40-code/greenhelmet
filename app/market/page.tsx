@@ -20,9 +20,10 @@ const CERT_CLS: Record<string, string> = {
 
 export default function Page() {
   const m = market();
+  const hasLinks = m.groups.some((g) => g.items.some((it) => it.products.length > 0));
   return (
     <SiteShell active="market" width={980} title="안전장터" desc={`작업별 보호구와 장비 ${marketCount()}종`}>
-      <p className="m-0 rounded-md border border-line bg-white px-4 py-3 text-[14px]">{m.disclosure}</p>
+      {hasLinks && <p className="m-0 rounded-md border border-line bg-white px-4 py-3 text-[14px]">{m.disclosure}</p>}
 
       <nav aria-label="작업 고르기" className="flex flex-wrap gap-1.5">
         {m.groups.map((g) => (
