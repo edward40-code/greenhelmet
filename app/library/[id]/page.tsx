@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { AdSlot } from "@/components/ui";
+import { AdSlot, Notice } from "@/components/ui";
 import { allLibrary, getLib, guideOf, libraryRows } from "@/lib/library";
 import { inventoryOfLibrary } from "@/lib/inventory";
 import { marketOfLibrary } from "@/lib/market";
@@ -132,6 +132,7 @@ export default async function Page({ params }: P) {
               <h1 className="m-0 text-[24px] leading-snug font-extrabold tracking-[-0.5px] sm:text-[28px]">{x.title}</h1>
             </div>
           </div>
+          {x.reviewed === false && <Notice><strong>검수 전</strong></Notice>}
           <p className="m-0 text-[16px] leading-[1.8]">{x.desc}</p>
 
           <div>

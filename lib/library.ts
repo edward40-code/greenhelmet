@@ -27,6 +27,7 @@ export type LibItem = {
   guide?: { q: string; a: string[] }[]; // 점검 방법 안내 (법령 근거 또는 '현장 권장' 표시)
   guideTitle?: string;
   pin?: number; // 추천 자료 순서. 1부터, 없으면 추천 아님
+  reviewed?: boolean; // 자동으로 올라온 자료는 false. 원문 대조를 마치면 이 칸을 지운다
 };
 
 export const allLibrary = () =>
@@ -59,5 +60,6 @@ export function libraryRows(): BoardRow[] {
     views: viewCount(`/library/${x.id}/`),
     keys: [`tab:${x.category}`, `field:${x.field}`],
     pin: x.pin ?? 0,
+    note: x.reviewed === false ? "검수 전" : undefined,
   }));
 }

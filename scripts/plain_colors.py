@@ -65,9 +65,15 @@ def docx(path: pathlib.Path):
 
 
 if __name__ == "__main__":
-    for p in sorted(LIB.glob("*.xlsx")):
-        xlsx(p)
-        print("xlsx", p.name)
-    for p in sorted(LIB.glob("*.docx")):
-        docx(p)
-        print("docx", p.name)
+    import sys
+
+    # 파일 이름을 주면 그 파일만, 없으면 자료실 전체
+    picked = [LIB / pathlib.Path(a).name for a in sys.argv[1:]]
+    for p in picked or sorted(LIB.glob("*.xlsx")):
+        if p.suffix == ".xlsx":
+            xlsx(p)
+            print("xlsx", p.name)
+    for p in picked or sorted(LIB.glob("*.docx")):
+        if p.suffix == ".docx":
+            docx(p)
+            print("docx", p.name)
