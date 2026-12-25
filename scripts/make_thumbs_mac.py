@@ -1,6 +1,7 @@
 """자료실 파일의 첫 장을 뽑는다 (맥 + Microsoft Office 필요). make_thumbs.ps1 의 맥용.
 
-엑셀(.xlsx)은 첫 시트를 PDF로, 파워포인트(.pptx)는 첫 슬라이드를 PNG로 .thumbs 에 넣는다.
+엑셀(.xlsx)은 첫 시트를 PDF로, 파워포인트(.pptx)는 첫 슬라이드를 PNG로 .thumbs 에 넣는다
+(파워포인트는 PDF로 내보낸 뒤 첫 쪽을 그림으로 바꾼다).
 다음에 make_thumbs.py 가 public/library/thumbs/{id}.png·.webp 로 바꾼다.
 
 실행:
@@ -13,7 +14,6 @@
 오피스가 .thumbs 폴더에 처음 저장할 때 "파일 접근 권한 부여" 창을 띄울 수 있다. [선택] → [접근 권한 부여]를
 한 번 눌러 주면 그 뒤로는 묻지 않는다. 창을 그냥 두면 3분 뒤 멈춘다.
 """
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -64,14 +64,17 @@ def powerpoint(files):
         # 작업 중인 문서를 건드리지 않는다
         print("PowerPoint 실행 중: .pptx 미리보기는 건너뜀")
         return
+    import fitz  # pymupdf
+
     for f in files:
-        tmp = OUT / ("_" + f.stem)
-        shutil.rmtree(tmp, ignore_errors=True)
+        tmp = OUT / ("_" + f.stem + ".pdf")
+        tmp.unlink(missing_ok=True)
         try:
+            # 그림(PNG)으로 바로 내보내면 오류 없이 아무것도 안 생긴다. PDF는 된다.
             osa(f'''with timeout of 180 seconds
 tell application "Microsoft PowerPoint"
   open POSIX file "{f}"
-  save active presentation in "{tmp}" as save as PNG
+  save active presentation in ((POSIX file "{tmp}") as text) as save as PDF
   close active presentation saving no
 end tell
 end timeout''')
@@ -79,12 +82,14 @@ end timeout''')
             # -9074: 파워포인트가 파일을 열지 못함. 대개 로그인·안내 창이 떠 있어서다.
             sys.exit(f"PowerPoint가 {f.name} 을 열지 못했습니다. PowerPoint를 직접 열어 떠 있는 창"
                      f"(로그인·안내)을 닫은 뒤 다시 실행하세요.\n  {e}")
-        # 슬라이드마다 그림 한 장씩 든 폴더가 생긴다. 첫 장만 쓴다.
-        first = sorted(tmp.glob("*.[Pp][Nn][Gg]"), key=lambda p: (len(p.name), p.name))
-        if not first:
-            raise RuntimeError(f"슬라이드 그림이 없습니다: {tmp}")
-        shutil.move(str(first[0]), OUT / (f.stem + ".png"))
-        shutil.rmtree(tmp, ignore_errors=True)
+        if not tmp.exists():
+            raise RuntimeError(f"PDF가 만들어지지 않았습니다: {tmp}")
+        # 첫 슬라이드만 가로 1280 그림으로
+        with fitz.open(tmp) as doc:
+            page = doc[0]
+            z = 1280 / page.rect.width
+            page.get_pixmap(matrix=fitz.Matrix(z, z), alpha=False).save(OUT / (f.stem + ".png"))
+        tmp.unlink()
         print("png", f.stem)
     osa('tell application "Microsoft PowerPoint" to quit saving no')
 
@@ -107,6 +112,7 @@ def main():
     excel([p for p in files if p.suffix == ".xlsx"])
     powerpoint([p for p in files if p.suffix == ".pptx"])
     print("done:", OUT, "→ 이어서 make_thumbs.py 를 돌립니다")
+    print("주의: make_thumbs.py 는 .thumbs 에 든 것을 전부 다시 만든다. 옛 파일이 남아 있으면 옛 그림으로 되돌아간다.")
 
 
 if __name__ == "__main__":
