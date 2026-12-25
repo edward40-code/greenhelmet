@@ -1870,5 +1870,10 @@
     "kind": "crush",
     "hide": true,
     "hideWhy": "같은 사고 중복"
+  },
+  "acc-고압전선보수작업하다날벼락전력회사직원2명숨져현장영상": {
+    "hide": true,
+    "hideWhy": "원문 확인 불가",
+    "checked": "2026-12-25"
   }
 }

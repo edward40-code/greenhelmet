@@ -8,6 +8,8 @@
 조문 번호를 안 주면 법령 전체를 출력한다.
 첫 줄에 법령명·시행일·원문 주소를 찍는다. 시행일이 오늘 이후인 개정은 따로 표시만 한다.
 """
+from __future__ import annotations  # 파이썬 3.9(맥 기본)에서도 돌도록
+
 import datetime as dt
 import re
 import sys
