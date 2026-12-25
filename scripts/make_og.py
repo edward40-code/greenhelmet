@@ -1,5 +1,5 @@
 # 링크 공유용 썸네일(og:image) 만들기 → public/og.png (1200x630)
-# 실행: python scripts/make_og.py   (Pillow 필요, 글꼴: Windows의 NotoSansKR-VF.ttf, 없으면 맑은 고딕)
+# 실행: python scripts/make_og.py   (Pillow 필요, 글꼴: Noto Sans KR 가변 글꼴, 없으면 Windows는 맑은 고딕·맥은 애플 SD 산돌고딕 Neo)
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
@@ -19,6 +19,20 @@ def font(size, weight=700):
             except Exception:
                 pass
             return f
+    # 맥: Noto Sans KR 가변 글꼴이 설치돼 있으면 그것을, 없으면 기본 한글 글꼴(애플 SD 산돌고딕 Neo)
+    for p in (Path.home() / "Library/Fonts/NotoSansKR-VF.ttf", Path("/Library/Fonts/NotoSansKR-VF.ttf")):
+        if p.exists():
+            f = ImageFont.truetype(str(p), size * S)
+            try:
+                f.set_variation_by_axes([weight])
+            except Exception:
+                pass
+            return f
+    mac = Path("/System/Library/Fonts/AppleSDGothicNeo.ttc")
+    if mac.exists():
+        # 묶음 글꼴 안의 순서: 0 보통, 2 중간, 4 약간 굵게, 6 굵게
+        index = 6 if weight >= 700 else 4 if weight >= 600 else 2 if weight >= 500 else 0
+        return ImageFont.truetype(str(mac), size * S, index=index)
     raise SystemExit("한글 글꼴을 찾지 못했습니다")
 
 
