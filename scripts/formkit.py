@@ -63,11 +63,23 @@ def lines(text, width):
     return max(1, -(-len(text) // width))
 
 
+def too_long(ws, limit=1.25):
+    """가로를 종이에 맞췄을 때 세로가 한 쪽의 limit 배를 넘는지."""
+    w = sum(d.width * 5.25 + 3.75 for d in ws.column_dimensions.values())
+    h = sum(ws.row_dimensions[r].height or 15 for r in range(1, ws.max_row + 1))
+    m = ws.page_margins
+    pw, ph = (842, 595) if ws.page_setup.orientation == "landscape" else (595, 842)
+    pw -= (m.left + m.right) * 72
+    ph -= (m.top + m.bottom) * 72
+    return h * min(1, pw / w) > ph * limit
+
+
 def save(wb, name, one_page=False):
-    """public/library/<name> 으로 저장한다. one_page=True 면 시트마다 한 쪽에 맞춘다."""
+    """public/library/<name> 으로 저장한다. one_page=True 면 시트마다 한 쪽에 맞춘다.
+    단, 긴 시트는 한 쪽에 맞추면 글씨가 너무 작아지므로 가로만 맞추고 여러 쪽으로 넘긴다."""
     if one_page:
         for ws in wb.worksheets:
-            ws.page_setup.fitToHeight = 1
+            ws.page_setup.fitToHeight = 0 if too_long(ws) else 1
     wb.properties.creator = "그린헬멧기사"
     p = OUT / name
     wb.save(p)
