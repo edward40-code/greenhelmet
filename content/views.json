@@ -1,10 +1,10 @@
 {
-  "updated": "2026-12-28T10:32:53.064Z",
+  "updated": "2026-12-28T11:52:02.554Z",
   "pages": {
     "/library/": 255,
     "/": 193,
     "/accidents/": 116,
-    "/library/work-plan-all/": 102,
+    "/library/work-plan-all/": 103,
     "/reports/": 91,
     "/library/safety-manager-log/": 70,
     "/library/checklist-fire-extinguisher/": 66,
@@ -16,11 +16,11 @@
     "/library/risk-assessment-form/": 44,
     "/market/": 41,
     "/cert/industrial-safety-engineer/": 34,
+    "/library/edu-sapa/": 34,
     "/reports/2026-11-25-annual-safety-plan/": 34,
-    "/library/edu-sapa/": 33,
     "/news/": 33,
+    "/library/annual-safety-plan/": 31,
     "/library/edu-loto/": 31,
-    "/library/annual-safety-plan/": 30,
     "/library/accident-report-set/": 26,
     "/library/risk-assessment-set/": 24,
     "/library/safety-management-rule/": 24,
@@ -159,6 +159,7 @@
     "/library/moel-lawmaking/": 1,
     "/library/moel-policy-data/": 1,
     "/library/waste-management-set/": 1,
+    "/library/work-plan-construction-machine/": 1,
     "/news/moel-20261100964/": 1,
     "/news/moel-20261200578/": 1,
     "/news/moel-20261200663/": 1,
@@ -179,7 +180,7 @@
     "/reports/2026-12-28-year-end-new-year-checklist-2027/": 1
   },
   "downloads": {
-    "work-plan-all": 38,
+    "work-plan-all": 39,
     "safety-manager-log": 33,
     "edu-law-2027": 22,
     "supervisor-log": 21,
