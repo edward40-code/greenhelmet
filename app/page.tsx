@@ -7,8 +7,8 @@ import { AdSlot } from "@/components/ui";
 import AlertBox from "@/components/AlertBox";
 import { FieldChip, FormatTile, SectionHead } from "@/components/visual";
 import catalog from "@/content/catalog.json";
-import { allNews, slugOf } from "@/lib/news";
-import { accKindOf, allAccidents, shortSummary } from "@/lib/accidents";
+import { allNews } from "@/lib/news";
+import { accKindOf, allAccidents, shortSummary, sourceUrl } from "@/lib/accidents";
 import { allReports } from "@/lib/reports";
 import { allLibrary } from "@/lib/library";
 import { viewCount } from "@/lib/views";
@@ -157,13 +157,13 @@ export default function Home() {
             <ul className="m-0 flex list-none flex-col p-0">
               {news.slice(0, 5).map((x) => (
                 <li key={x.id} className="border-t border-line-soft first:border-t-0">
-                  <Link href={`/news/${slugOf(x.id)}/`} className="flex flex-col gap-1 px-5 py-3.5 text-ink hover:bg-accent-soft hover:no-underline [&:hover_.t]:underline">
+                  <a href={x.url} target="_blank" rel="noopener nofollow" className="flex flex-col gap-1 px-5 py-3.5 text-ink hover:bg-accent-soft hover:no-underline [&:hover_.t]:underline">
                     <span className="t text-[16px] leading-[1.45] font-semibold">{x.title}</span>
                     <span className="flex flex-wrap items-center gap-2 text-[13px] text-muted">
                       <FieldChip field={x.field} />
-                      {x.kind} {fmtDate(x.date).slice(5)}
+                      {x.kind} {fmtDate(x.date).slice(5)} · {x.source} ↗
                     </span>
-                  </Link>
+                  </a>
                 </li>
               ))}
             </ul>
@@ -192,14 +192,14 @@ export default function Home() {
                 const sum = shortSummary(x.summary);
                 return (
                   <li key={x.id} className="border-t border-line-soft first:border-t-0">
-                    <Link href={`/accidents/${slugOf(x.id)}/`} className="flex gap-3 px-5 py-3.5 text-ink hover:bg-[#fff7f6] hover:no-underline [&:hover_.t]:underline">
+                    <a href={sourceUrl(x)} target="_blank" rel="noopener nofollow" className="flex gap-3 px-5 py-3.5 text-ink hover:bg-[#fff7f6] hover:no-underline [&:hover_.t]:underline">
                       <span className="w-[52px] shrink-0 pt-0.5 text-[13px] leading-tight font-bold text-danger">{k.label || "\u00a0"}</span>
                       <span className="flex min-w-0 flex-col gap-0.5">
                         <span className="t text-[16px] leading-[1.45] font-semibold">{x.title}</span>
                         {sum && <span className="line-clamp-1 text-[14px] text-muted">{sum}</span>}
-                        <span className="text-[13px] text-muted">{fmtDate(x.date).slice(5)} {x.source}</span>
+                        <span className="text-[13px] text-muted">{fmtDate(x.date).slice(5)} {x.source} ↗</span>
                       </span>
-                    </Link>
+                    </a>
                   </li>
                 );
               })}

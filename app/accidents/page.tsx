@@ -4,7 +4,6 @@ import SiteShell from "@/components/SiteShell";
 import { AdSlot } from "@/components/ui";
 import { accidentRows, accKindOf, accTagCounts, allAccidents, INDUSTRY, weekAccidents } from "@/lib/accidents";
 import { FIELDS } from "@/lib/fields";
-import { viewCount } from "@/lib/views";
 
 export const metadata: Metadata = {
   title: "사고속보 · 산업현장 추락·끼임·화재·누출 사고 보도 모음",
@@ -41,11 +40,12 @@ export default function Page() {
             // 사고 상세·이번 주 사고의 #태그 링크(?tag=)에는 업종도 있어 함께 둔다
             { param: "tag", name: "태그 전체", options: tags.map(opt) },
           ]}
-          fixed={[{ href: "/accidents/week/", no: 0, title: `이번 주 사고 · 최근 7일 보도 ${week.items.length}건`, cat: "주간 정리", date: week.end, views: viewCount("/accidents/week/"), badge: "고정" }]}
+          fixed={[{ href: "/accidents/week/", no: 0, title: `이번 주 사고 · 최근 7일 보도 ${week.items.length}건`, cat: "주간 정리", date: week.end, views: null, badge: "고정" }]}
           source
+          views={false}
         />
       </div>
-      <p className="m-0 text-[13px] text-muted">보도된 사실만 정리 · 실명 미게재 · 기사 저작권은 각 언론사</p>
+      <p className="m-0 text-[13px] text-muted">제목을 누르면 원문 기사가 새 창으로 열립니다 · 보도된 사실만 정리 · 실명 미게재 · 기사 저작권은 각 언론사</p>
       <AdSlot slot="post_bottom" />
     </SiteShell>
   );

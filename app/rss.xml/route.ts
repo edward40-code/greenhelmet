@@ -1,13 +1,11 @@
 import { SITE, SITE_URL } from "@/lib/site";
 import { allReports } from "@/lib/reports";
-import { allNews, slugOf } from "@/lib/news";
-import { allAccidents } from "@/lib/accidents";
 import { allLibrary } from "@/lib/library";
 
 export const dynamic = "force-static";
 
 /** 새 글 알림용 RSS. 네이버 서치어드바이저 'RSS 제출'에 이 주소를 넣으면 새 글을 더 빨리 수집한다.
- *  색인하는 글만 싣는다(요약이 있는 소식·사고속보, 이슈리포트, 자료실). */
+ *  직접 쓴 글만 싣는다(이슈리포트, 자료실). 소식·사고속보는 낱개 페이지가 없어 뺐다. */
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const rfc822 = (d: string) => new Date(`${d.slice(0, 10)}T09:00:00+09:00`).toUTCString();
 
@@ -15,8 +13,6 @@ export function GET() {
   type It = { path: string; title: string; desc: string; date: string; cat: string };
   const items: It[] = [
     ...allReports().map((r) => ({ path: `/reports/${r.slug}/`, title: r.title, desc: r.summary, date: r.date, cat: "이슈리포트" })),
-    ...allNews().filter((x) => x.summary).map((x) => ({ path: `/news/${slugOf(x.id)}/`, title: x.title, desc: x.summary!, date: x.date, cat: "소식" })),
-    ...allAccidents().filter((x) => x.summary).map((x) => ({ path: `/accidents/${slugOf(x.id)}/`, title: x.title, desc: x.summary!, date: x.date, cat: "사고속보" })),
     ...allLibrary().filter((x) => x.updated).map((x) => ({ path: `/library/${x.id}/`, title: x.title, desc: x.desc, date: x.updated!, cat: "자료실" })),
   ]
     .filter((x) => /^\d{4}-\d{2}-\d{2}/.test(x.date))

@@ -26,9 +26,10 @@ export default function Page() {
           tabParam="field"
           selects={[{ param: "kind", name: "종류 전체", options: kinds.map((k) => ({ value: k, label: k })) }]}
           source
+          views={false}
         />
       </div>
-      <p className="m-0 text-[13px] text-muted">저작권은 각 출처에 있습니다.</p>
+      <p className="m-0 text-[13px] text-muted">제목을 누르면 원문이 새 창으로 열립니다 · 저작권은 각 출처에 있습니다.</p>
       <AdSlot slot="post_bottom" />
     </SiteShell>
   );

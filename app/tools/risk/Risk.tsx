@@ -418,11 +418,11 @@ export default function Risk({ cases }: { cases: Record<string, RiskCase[]> }) {
                 <div className="flex flex-col gap-1 rounded-md bg-[#f4f7f5] px-3.5 py-2.5">
                   <span className="text-[13px] font-bold text-muted">최근 보도된 사고</span>
                   {cases[g.id].map((c) => (
-                    <Link key={c.slug} href={`/accidents/${c.slug}/`} target="_blank" className="flex gap-2 text-[14px] leading-snug text-ink hover:text-accent hover:no-underline">
+                    <a key={c.url} href={c.url} target="_blank" rel="noopener nofollow" className="flex gap-2 text-[14px] leading-snug text-ink hover:text-accent hover:no-underline">
                       <span className="shrink-0 tabular-nums text-muted">{c.date.slice(5).replace("-", ".")}</span>
                       {c.kind && <span className="shrink-0 font-bold">{c.kind}</span>}
                       <span className="min-w-0">{c.text}</span>
-                    </Link>
+                    </a>
                   ))}
                 </div>
               )}

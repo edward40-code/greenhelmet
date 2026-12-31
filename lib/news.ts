@@ -1,7 +1,6 @@
 import moel from "@/content/feeds/moel.json";
 import curated from "@/content/news.json";
 import notes from "@/content/news-notes.json";
-import { viewCount } from "./views";
 import type { BoardRow } from "@/components/BoardList";
 
 export type NewsItem = {
@@ -45,9 +44,7 @@ export function slugOf(id: string): string {
 export function newsRows(): BoardRow[] {
   const all = allNews();
   return all.map((x, i) => {
-    const href = `/news/${slugOf(x.id)}/`;
-    return { href, no: all.length - i, title: x.title, cat: x.kind, source: x.source, date: x.date, views: viewCount(href), keys: [`field:${x.field}`, `kind:${x.kind}`] };
+    // 낱개 페이지를 두지 않고 원문(부처 누리집)으로 바로 보낸다
+    return { href: x.url, id: x.id, ext: true, summary: x.summary, no: all.length - i, title: x.title, cat: x.kind, source: x.source, date: x.date, views: null, keys: [`field:${x.field}`, `kind:${x.kind}`] };
   });
 }
-
-export const getNews = (slug: string) => allNews().find((x) => slugOf(x.id) === slug);

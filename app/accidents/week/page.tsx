@@ -3,8 +3,7 @@ import Link from "next/link";
 import SiteShell from "@/components/SiteShell";
 import { AdSlot } from "@/components/ui";
 import { FormatTile } from "@/components/visual";
-import { ACC_LIBRARY, accKindOf, accTagCounts, weekAccidents } from "@/lib/accidents";
-import { slugOf } from "@/lib/news";
+import { ACC_LIBRARY, accKindOf, accTagCounts, sourceUrl, weekAccidents } from "@/lib/accidents";
 import { getLib } from "@/lib/library";
 import { fmtDate } from "@/lib/fields";
 
@@ -90,14 +89,14 @@ export default function Page() {
             const k = accKindOf(x);
             return (
               <li key={x.id} className="border-t border-line-soft first:border-t-0">
-                <Link href={`/accidents/${slugOf(x.id)}/`} className="flex flex-col gap-1 px-5 py-4 text-ink hover:bg-[#fff7f6] hover:no-underline sm:px-6">
+                <a href={sourceUrl(x)} target="_blank" rel="noopener nofollow" className="flex flex-col gap-1 px-5 py-4 text-ink hover:bg-[#fff7f6] hover:no-underline sm:px-6">
                   <span className="flex flex-wrap items-center gap-x-2 text-[13px] text-muted">
                     {k.label && <b className="text-danger">{k.label}</b>}
-                    <span>{fmtDate(x.date).slice(5)} · {x.source}</span>
+                    <span>{fmtDate(x.date).slice(5)} · {x.source} ↗</span>
                   </span>
                   <span className="text-[17px] leading-[1.5] font-semibold">{x.title}</span>
                   {x.summary && <span className="text-[15px] leading-relaxed text-[#3c4a52]">{x.summary}</span>}
-                </Link>
+                </a>
               </li>
             );
           })}

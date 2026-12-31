@@ -1,8 +1,7 @@
 import notes from "@/content/accident-notes.json";
 import data from "@/content/feeds/accidents.json";
-import { slugOf, type NewsItem } from "./news";
+import type { NewsItem } from "./news";
 import { accKindOf, type AccItem } from "./accKind";
-import { viewCount } from "./views";
 import type { BoardRow } from "@/components/BoardList";
 
 export * from "./accKind";
@@ -52,26 +51,29 @@ export const INDUSTRY = ["건설", "제조", "조선", "물류·유통", "농업
 export function accidentRows(): BoardRow[] {
   const all = allAccidents();
   return all.map((x, i) => {
-    const href = `/accidents/${slugOf(x.id)}/`;
     const k = accKindOf(x);
     const tags = x.tags ?? [];
+    // 낱개 페이지를 두지 않고 원문 기사로 바로 보낸다
     return {
-      href,
+      href: sourceUrl(x),
+      id: x.id,
+      ext: true,
+      summary: x.summary,
       no: all.length - i,
       title: x.title,
       cat: k.label || "기타",
       source: x.source,
       date: x.date,
-      views: viewCount(href),
+      views: null,
       keys: [`type:${k.icon}`, `field:${x.field}`, ...tags.map((t) => `tag:${t}`), ...tags.filter((t) => INDUSTRY.includes(t)).map((t) => `industry:${t}`)],
     };
   });
 }
 
 /** 원문 링크: 언론사 기사 주소를 알면 그 주소, 모르면 수집한 주소 */
-export const sourceUrl = (x: AccItem) => x.srcUrl ?? x.url;
-
-export const getAccident = (slug: string) => allAccidents().find((x) => slugOf(x.id) === slug);
+export function sourceUrl(x: AccItem) {
+  return x.srcUrl ?? x.url;
+}
 
 /** 사고 유형별로 함께 보여 줄 자료실 서식·교육자료 id */
 export const ACC_LIBRARY: Record<string, string[]> = {

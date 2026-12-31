@@ -1,9 +1,8 @@
 import data from "@/content/risk-templates.json";
-import { allAccidents, accKindOf, shortSummary } from "./accidents";
-import { slugOf } from "./news";
+import { allAccidents, accKindOf, shortSummary, sourceUrl } from "./accidents";
 
 /** 위험성평가 도구에서 작업별로 보여 줄 최근 사고 (운영자 요약이 있는 보도만, 요약은 실명 제외) */
-export type RiskCase = { slug: string; date: string; kind: string; text: string };
+export type RiskCase = { url: string; date: string; kind: string; text: string };
 type Acc = { tags: string[]; kinds: string[]; re: string };
 const cut = (s: string, n = 80) => (s.length > n ? s.slice(0, n).trimEnd() + "…" : s);
 
@@ -26,7 +25,7 @@ export function riskCases(limit = 3): Record<string, RiskCase[]> {
       .sort((a, b) => b.score - a.score || b.x.date.localeCompare(a.x.date))
       .slice(0, limit);
     out[w.id] = scored.map(({ x, k }) => ({
-      slug: slugOf(x.id),
+      url: sourceUrl(x),
       date: x.date,
       kind: k.label,
       text: cut((shortSummary(x.summary).match(/[^.!?]+[.!?]+/) ?? [shortSummary(x.summary)])[0].trim()),
