@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T22:23:44.999Z",
+  "updated": "2026-12-31T00:32:16.377Z",
   "pages": {
     "/library/": 291,
     "/": 203,
@@ -7,7 +7,7 @@
     "/library/work-plan-all/": 118,
     "/reports/": 96,
     "/library/checklist-fire-extinguisher/": 73,
-    "/library/safety-manager-log/": 71,
+    "/library/safety-manager-log/": 72,
     "/library/edu-law-2027/": 68,
     "/library/work-plan-heavy/": 67,
     "/library/supervisor-log/": 64,
@@ -193,7 +193,7 @@
   },
   "downloads": {
     "work-plan-all": 42,
-    "safety-manager-log": 33,
+    "safety-manager-log": 34,
     "edu-law-2027": 29,
     "edu-sapa": 22,
     "supervisor-log": 22,
