@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T00:32:16.377Z",
+  "updated": "2026-12-31T01:47:09.808Z",
   "pages": {
     "/library/": 291,
     "/": 203,
@@ -116,6 +116,7 @@
     "/accidents/aajkk73/": 2,
     "/accidents/aw0v6zz/": 2,
     "/library/checklist-hot-work/": 2,
+    "/library/checklist-winter-curing/": 2,
     "/library/env-records-calendar/": 2,
     "/library/kgs/": 2,
     "/library/kosha-portal/": 2,
@@ -168,7 +169,6 @@
     "/favicon.ico": 1,
     "/l/": 1,
     "/library/checklist-conveyor/": 1,
-    "/library/checklist-winter-curing/": 1,
     "/library/env-permit-ledger/": 1,
     "/library/hazmat-periodic-check/": 1,
     "/library/law-go-kr/": 1,
@@ -247,6 +247,7 @@
     "checklist-mobile-crane": 1,
     "checklist-thaw": 1,
     "checklist-truck": 1,
+    "checklist-winter-curing": 1,
     "chem-release-survey": 1,
     "env-permit-ledger": 1,
     "hazmat-periodic-check": 1
